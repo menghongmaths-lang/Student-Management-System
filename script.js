@@ -672,6 +672,7 @@ function renderCert(){
     ord.filter(x=>x.rank<=N).forEach(x=>{total++;html+=certHtml(x.s,x.rank,per)})});
   $('#ctInfo').textContent=total?`បានបង្កើតប័ណ្ណសរសើរ ${total} សន្លឹក · ${per} · អាចចុចលើអត្ថបទក្នុងប័ណ្ណដើម្បីកែ (ថ្ងៃខែ លេខ ហត្ថលេខា)`:'';
   $('#ctBox').innerHTML=html||'<p class="empty">មិនទាន់មានពិន្ទុសម្រាប់បង្កើតប័ណ្ណសរសើរ</p>'}
+const HR_TEACHER='អាន ម៉េងហុង'; // ឈ្មោះគ្រូទទួលបន្ទុកថ្នាក់ (កែទីនេះបើចង់ប្តូរ)
 function certHtml(s,rank,per){
   const g=s.cls.slice(0,2),k=s.cls.slice(2);
   return`<div class="cert-wrap"><div class="cert" contenteditable="true">
@@ -683,6 +684,6 @@ function certHtml(s,rank,per){
 <img class="c-div" src="cert-divider.png" alt="">
 <div class="c-sub">នាយកសាលាវិទ្យាល័យ សាន់នីវូសំរោងធំ</div>
 <div class="c-body">សូមសរសើរសិស្សឈ្មោះ <b class="c-name">${esc(s.name)}</b> ភេទ <b>${s.sex}</b> រៀនថ្នាក់ទី <b>${kh(g)} (${esc(k)})</b> នៃវិទ្យាល័យ សាន់នីវូសំរោងធំ ដែលទទួលបានលទ្ធផលល្អក្នុងការសិក្សា និងទទួលបានចំណាត់ថ្នាក់លេខ <b class="c-rank">${kh(rank)}</b> ក្នុង${per} ឆ្នាំសិក្សា ២០២៦ - ២០២៧ ។</div>
-<div class="c-sign c-sl"><br><br>បានឃើញ និងឯកភាព<br><b>នាយកសាលា</b></div>
-<div class="c-sign c-sr">ថ្ងៃចន្ទ៥កើត ខែមិគសិរ ឆ្នាំមមី អដ្ឋស័ក ពុទ្ធសករាជ ២៥៧០<br>ធ្វើនៅសំរោងធំ ថ្ងៃទី១៤ ខែធ្នូ ឆ្នាំ២០២៦<br><b>គ្រូទទួលបន្ទុកថ្នាក់</b></div>
+<div class="c-sign c-sl"><br><br>បានឃើញ និងឯកភាព<br><b>នាយកសាលា</b><span class="c-nm">&nbsp;</span></div>
+<div class="c-sign c-sr">ថ្ងៃចន្ទ៥កើត ខែមិគសិរ ឆ្នាំមមី អដ្ឋស័ក ពុទ្ធសករាជ ២៥៧០<br>ធ្វើនៅសំរោងធំ ថ្ងៃទី១៤ ខែធ្នូ ឆ្នាំ២០២៦<br><b>គ្រូទទួលបន្ទុកថ្នាក់</b><span class="c-nm">${esc(HR_TEACHER)}</span></div>
 </div></div>`}

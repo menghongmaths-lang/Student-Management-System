@@ -135,7 +135,7 @@ function autoMonth(){
   const order=['11','12','01','02','03','04','05','06','07','08','09','10'];
   const last=order.filter(has).pop();
   if(last)$('#selMonth').value=last}
-function showTab(id){curTab=id;updateHeader();['pCard','pPeriod','pDash','pStu','pSc','pAt','officialSection','pBook'].forEach(x=>$('#'+x).hidden=x!=id);
+function showTab(id){curTab=id;updateHeader();setTimeout(()=>{if(typeof syncTopScroll=='function')syncTopScroll()},0);['pCard','pPeriod','pDash','pStu','pSc','pAt','officialSection','pBook'].forEach(x=>$('#'+x).hidden=x!=id);
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==id))}
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.t)showTab(b.dataset.t)};
 function render(){autoMonth();updateHeader();renderLv();fillSubj();renderGrid();renderAt();renderRest()}
@@ -179,7 +179,22 @@ function renderGrid(){
   $('#scHead').innerHTML=`<tr><th>#</th><th>ឈ្មោះ</th><th>ថ្នាក់</th>${L.map(([j,mx])=>`<th>${esc(j)}<br><small>/${mx} · ×${coef(mx)}</small></th>`).join('')}<th>សរុប</th></tr>`;
   const none=CLASSES.some(c=>kOf(c)==lv)?'មិនមានសិស្សក្នុងកម្រិតនេះ':'មិនមានថ្នាក់ណាក្នុងកម្រិតនេះ — សូមកំណត់ឆាក់នៅខាងលើ';
   $('#scBody').innerHTML=C.length?C.map((s,i)=>{const o=sc(s.id);return`<tr><td>${i+1}</td><td>${esc(s.name)}</td><td>${s.cls}</td>${L.map(([j,mx],k)=>`<td><input class="num" type="number" min="0" max="${mx}" value="${o[j]??''}" onchange="setScore(${s.id},${k},this)"></td>`).join('')}<td id="av${s.id}">${tot(s)}</td></tr>`}).join(''):`<tr><td colspan="${L.length+4}" class="empty">${none}</td></tr>`;
+  syncTopScroll();
 }
+
+// របារ scroll ផ្ដេកនៅខាងលើតារាងពិន្ទុ (ធ្វើសមកាលកម្មជាមួយតារាង)
+function syncTopScroll(){
+  const tw=document.querySelector('#pSc .tw');if(!tw)return;
+  let bar=document.getElementById('scTop');
+  if(!bar){
+    bar=document.createElement('div');bar.id='scTop';bar.className='tscroll';bar.innerHTML='<div></div>';
+    tw.parentNode.insertBefore(bar,tw);
+    bar.addEventListener('scroll',()=>{if(tw.scrollLeft!==bar.scrollLeft)tw.scrollLeft=bar.scrollLeft});
+    tw.addEventListener('scroll',()=>{if(bar.scrollLeft!==tw.scrollLeft)bar.scrollLeft=tw.scrollLeft});
+    window.addEventListener('resize',syncTopScroll);
+  }
+  bar.firstChild.style.width=tw.scrollWidth+'px';
+  bar.hidden=tw.scrollWidth<=tw.clientWidth+1}
 
 // Handler សម្រាប់អូស-ទម្លាក់រៀបទីតាំង Drag & Drop
 function handleDragStart(e, index) {

@@ -4,29 +4,41 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ប្រព័ន្ធគ្រប់គ្រងសិស្ស</title>
+<meta name="theme-color" content="#3156D3">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;500;700&family=Moul&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=9">
 <!-- Supabase JS Client CDN -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-<div class="app">
+<div id="login" class="lwrap" hidden>
+  <form id="loginForm" class="lcard">
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5"/></svg></div>
+    <h2>ចូលប្រើប្រព័ន្ធ</h2>
+    <p>វិទ្យាល័យសាន់នីវូសំរោងធំ · សម្រាប់គ្រូបង្រៀនប៉ុណ្ណោះ</p>
+    <label>អ៊ីមែល<input type="email" id="lgEmail" required autocomplete="username"></label>
+    <label>ពាក្យសម្ងាត់<input type="password" id="lgPass" required autocomplete="current-password"></label>
+    <p id="lgErr" class="lerr" role="alert"></p>
+    <button class="btn" id="lgBtn">ចូល</button>
+  </form>
+</div>
+<div class="app" hidden>
 <aside class="side">
-  <div class="brand"><b>វិទ្យាល័យសាន់នីវូសំរោងធំ</b><span>ប្រព័ន្ធគ្រប់គ្រងសិស្ស</span></div>
+  <div class="brand"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5"/></svg></div><div><b>វិទ្យាល័យសាន់នីវូសំរោងធំ</b><span>ប្រព័ន្ធគ្រប់គ្រងសិស្ស</span></div></div>
   <nav class="snav" id="tabs">
-    <button data-t="pDash" class="on"><i>▦</i>ផ្ទាំងគ្រប់គ្រង</button>
-    <button data-t="pStu"><i>☺</i>សិស្ស</button>
-    <button data-t="pSc"><i>✎</i>ពិន្ទុតាមខែ</button>
-    <button data-t="pAt"><i>✓</i>វត្តមាន</button>
-    <button data-t="officialSection"><i>▤</i>តារាង A4</button>
-    <button data-t="pBook"><i>▥</i>សៀវភៅពិន្ទុ</button>
-    <button data-t="pPeriod"><i>◫</i>លទ្ធផលឆមាស/ឆ្នាំ</button>
-    <button data-t="pCard"><i>▣</i>ប័ណ្ណពិន្ទុសិស្ស</button>
+    <button data-t="pDash" class="on" data-title="ផ្ទាំងគ្រប់គ្រង"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg><span>ផ្ទាំងគ្រប់គ្រង</span></button>
+    <button data-t="pStu" data-title="សិស្ស"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5c2 .8 3.5 2.8 3.5 5.5"/></svg><span>សិស្ស</span></button>
+    <button data-t="pSc" data-title="ពិន្ទុតាមខែ"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><span>ពិន្ទុតាមខែ</span></button>
+    <button data-t="pAt" data-title="វត្តមាន"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17M9 15l2 2 4-4"/></svg><span>វត្តមាន</span></button>
+    <button data-t="officialSection" data-title="តារាង A4"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/></svg><span>តារាង A4</span></button>
+    <button data-t="pBook" data-title="សៀវភៅពិន្ទុ"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg><span>សៀវភៅពិន្ទុ</span></button>
+    <button data-t="pPeriod" data-title="លទ្ធផលឆមាស/ឆ្នាំ"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>លទ្ធផលឆមាស/ឆ្នាំ</span></button>
+    <button data-t="pCard" data-title="ប័ណ្ណពិន្ទុសិស្ស"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.5-1.5 1.8-2 3-2s2.5.5 3 2M15 10h3M15 14h3"/></svg><span>ប័ណ្ណពិន្ទុសិស្ស</span></button>
   </nav>
   <div class="sfilter">
     <h4>តម្រង</h4>
     <label id="lblClass">ថ្នាក់<select id="filterClass" onchange="render()"></select></label>
-    <label>ខែ<select id="selMonth" onchange="render()"></select></label>
+    <label>ខែ<select id="selMonth" onchange="monthPicked=true;render()"></select></label>
     <label id="lblSubj">មុខវិជ្ជា<select id="selSubj" onchange="renderRest()"></select></label>
   </div>
   <div class="roles" role="group" aria-label="តួនាទី">
@@ -36,7 +48,7 @@
 </aside>
 
 <main>
-  <header class="top"><div><h1 id="headerTitle"></h1><p id="headerDesc"></p></div><div class="fx">X̄ = ΣXⱼ / n</div></header>
+  <header class="top"><div><h1 id="headerTitle"></h1><p id="headerDesc"></p></div><button class="btn ghost" id="btnOut" onclick="logout()">ចាកចេញ</button></header>
 
   <div id="teacherArea">
     <div id="pDash">
@@ -209,6 +221,6 @@
   </div>
 </main>
 </div>
-<script src="script.js"></script>
+<script src="script.js?v=9"></script>
 </body>
 </html>

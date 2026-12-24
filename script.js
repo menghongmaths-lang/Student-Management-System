@@ -136,7 +136,7 @@ function autoMonth(){
   const order=['11','12','01','02','03','04','05','06','07','08','09','10'];
   const last=order.filter(has).pop();
   if(last)$('#selMonth').value=last}
-function showTab(id){curTab=id;updateHeader();setTimeout(()=>{if(typeof syncTopScroll=='function')syncTopScroll()},0);['pCard','pPeriod','pDash','pStu','pSc','pAt','officialSection','pBook'].forEach(x=>$('#'+x).hidden=x!=id);
+function showTab(id){curTab=id;updateHeader();setTimeout(()=>{if(typeof syncTopScroll=='function')syncTopScroll()},0);['pCard','pPeriod','pDash','pStu','pSc','pAt','officialSection','pBook','pHon'].forEach(x=>$('#'+x).hidden=x!=id);
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==id))}
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.t)showTab(b.dataset.t)};
 function render(){autoMonth();updateHeader();renderLv();fillSubj();renderGrid();renderAt();renderRest()}
@@ -154,7 +154,7 @@ function renderRest(){
    +_card('c3','<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/>','អត្រាជាប់ (≥៥០%)',pass,V.length?passN+' / '+V.length+' នាក់':'-')
    +_card('c4','<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/>','វត្តមានថ្ងៃ '+esc(d),ar,mk.length+' / '+C.length+' បានកត់ត្រា');
   $('#studentTableBody').innerHTML=L.length?L.map((s,i)=>{const p=pt(s),a=attMonth(s.id);return`<tr><td>${i+1}</td><td><div class="who"><i class="av ${s.sex=='ស្រី'?'f':'m'}">${esc([...s.name.trim()][0]||'?')}</i><b>${esc(s.name)}</b></div></td><td><span class="sx ${s.sex=='ស្រី'?'f':'m'}">${s.sex}</span></td><td><span class="cl">${s.cls}</span></td><td>${p?`<b>${p.t}</b><small>/${p.m}</small>`:'-'}</td><td>${badge(grade(val(s)))}</td><td>${a.X}${a.L?` <small>(យឺត ${a.L})</small>`:''}</td><td class="act"><button onclick="editStudent(${s.id})">កែ</button><button class="del" onclick="deleteStudent(${s.id})">លុប</button></td></tr>`}).join(''):'<tr><td colspan="8" class="empty">មិនទាន់មានសិស្ស</td></tr>';
-  renderOfficial(C,R);renderBook();renderDash(C);renderPeriod();renderCard()}
+  renderOfficial(C,R);renderBook();renderDash(C);renderPeriod();renderCard();renderHon()}
 
 function renderLv(){
   $('#lvTabs').innerHTML=LV.map(([k,n])=>`<button class="${k==lv?'on':''}" onclick="setLv('${k}')">${n}</button>`).join('');
@@ -345,22 +345,25 @@ function renderPeriod(){
   ord.forEach((x,i)=>x.rank=i&&x.r.pct==ord[i-1].r.pct?ord[i-1].rank:i+1);
   const all=[...ord,...C.filter(x=>!x.r)];
   const nm={month:'ប្រចាំខែ'+MN[+mo()-1],s1:'ប្រចាំឆមាសទី១',s2:'ប្រចាំឆមាសទី២',year:'ប្រចាំឆ្នាំ'}[T];
-  $('#perTitle').textContent='ប្រកាសលទ្ធផល'+nm;
-  $('#perClass').textContent='ថ្នាក់ទី '+kh(c)+' · ឆ្នាំសិក្សា ២០២៦-២០២៧';
-  const H=['ល.រ','គោត្តនាម-នាម','ភេទ','ពិ.សរុប','ម.ភាគ','ចំ.ថ្នាក់','និទ្ទេស'],W=[5,23,6,8,8,7,7];
-  $('#perHead').innerHTML='<tr>'+[...H,...H].map((h,i)=>`<th style="width:${W[i%7]}%">${h}</th>`).join('')+'</tr>';
+  $('#perTitle').textContent='ចំណាត់ថ្នាក់'+nm+' ឆ្នាំ ២០២៦-២០២៧';
+  $('#perClass').textContent='ថ្នាក់ទី '+kh(c);
+  const cw=[3.5,9,12,5,6,6,5,5];
+  $('#perHead').innerHTML='<colgroup>'+[...cw,...cw].map(w=>`<col style="width:${w}%">`).join('')+'</colgroup><tr>'+['ល.រ','គោត្តនាម និង នាម','ភេទ','ពិ.សរុប','ម.ភាគ','ចំ.ថ្នាក់','និទ្ទេស'].map((h,i)=>`<th${i==1?' colspan="2"':''}>${h}</th>`).join('').repeat(2)+'</tr>';
   const half=Math.max(10,Math.ceil(all.length/2));
-  const cell=(x,i)=>{if(!x)return'<td></td>'.repeat(7);const r=x.r;
-    return`<td>${i+1}</td><td class="nm">${esc(x.s.name)}</td><td>${x.s.sex}</td><td>${r?f1(r.t):''}</td><td>${r?r.avg.toFixed(2):''}</td><td>${r?x.rank:''}</td><td>${r?badge(grade(r.pct)):''}</td>`};
+  const sp=n=>{const t=n.trim().split(/\s+/);return [t[0]||'',t.slice(1).join(' ')]};
+  const cell=(x,i)=>{if(!x)return'<td></td>'.repeat(8);const r=x.r,[p1,p2]=sp(x.s.name);
+    return`<td>${i+1}</td><td class="nm">${esc(p1)}</td><td class="nm">${esc(p2)}</td><td class="sxc">${x.s.sex}</td><td>${r?f1(r.t):''}</td><td class="pka">${r?r.avg.toFixed(2):''}</td><td>${r?x.rank:''}</td><td>${r?badge(grade(r.pct)):''}</td>`};
   let rows='';for(let i=0;i<half;i++)rows+=`<tr>${cell(all[i],i)}${cell(all[i+half],i+half)}</tr>`;
   $('#perBody').innerHTML=rows;
-  const sc2=ord,pass=sc2.filter(x=>x.r.pct>=50),fail=sc2.filter(x=>x.r.pct<50),fem=x=>x.s.sex=='ស្រី';
-  const gc={};GRADES.forEach(([k])=>gc[k]=0);sc2.forEach(x=>gc[grade(x.r.pct)]++);
+  const sc2=ord,fem=x=>x.s.sex=='ស្រី';
+  const gt={},gf={},gm={};GRADES.forEach(([k])=>{gt[k]=0;gf[k]=0;gm[k]=0});
+  sc2.forEach(x=>{const g=grade(x.r.pct);gt[g]++;if(fem(x))gf[g]++;else gm[g]++});
+  const row=(l,o)=>`<tr><td class="pl">${l}</td>${GRADES.map(([k])=>`<td class="m${k}">${o[k]}</td>`).join('')}</tr>`;
   $('#perStat').innerHTML=
-    `<div>សិស្សសរុប ${kh(C.length)} នាក់ ស្រី ${kh(C.filter(fem).length)} នាក់</div>`
-   +`<div>ជាប់មធ្យមភាគ ${kh(pass.length)} នាក់ ស្រី ${kh(pass.filter(fem).length)} នាក់</div>`
-   +`<div>ធ្លាក់មធ្យមភាគ ${kh(fail.length)} នាក់ ស្រី ${kh(fail.filter(fem).length)} នាក់</div>`
-   +`<div>និទ្ទេស ${GRADES.map(([k])=>`${k}៖${kh(gc[k])}`).join(' · ')}</div>`}
+    `<div class="bk-stat">សិស្សសរុប <b class="pk">${C.length}</b> នាក់ ស្រី <b class="pk">${C.filter(fem).length}</b> នាក់</div>`
+   +`<table class="summary-table bk-matrix pm"><tr><th colspan="7" class="mxt2">ចំនួននិទ្ទេសសរុប</th></tr>`
+   +`<tr><td class="pl">និទ្ទេស</td>${GRADES.map(([k])=>`<td class="m${k}"><b>${k}</b></td>`).join('')}</tr>`
+   +row('ចំនួនសិស្សសរុប',gt)+row('ចំនួនសិស្សប្រុស',gm)+row('ចំនួនសិស្សស្រី',gf)+`</table>`}
 
 const monthSc=(s,m,j)=>{const v=((SC[s.id]||{})[m]||{})[j];return typeof v=='number'?v:null};
 const meanOf=a=>{a=a.filter(v=>v!=null);return a.length?avgOf(a):null};
@@ -378,17 +381,17 @@ function cardHtml(s,T){
   const r=cardRes(s,T),n=S.filter(x=>x.cls==s.cls).length,rk=cardRank(s,T),a=attPer(s.id,T);
   const nm={month:'ប្រចាំខែ'+MN[+mo()-1],s1:'ប្រចាំឆមាសទី១',s2:'ប្រចាំឆមាសទី២',year:'ប្រចាំឆ្នាំ'}[T];
   const body=r.rows.map(({j,mx,v},i)=>{const g=v==null?null:grade(v/mx*100);
-    return`<tr><td>${kh(i+1)}</td><td class="nm">${esc(j)}</td><td>${mx}</td><td>${v==null?'':f1(v)}</td>${GRADES.map(([k])=>`<td>${g==k?'✓':''}</td>`).join('')}</tr>`}).join('');
+    return`<tr><td>${kh(i+1)}</td><td class="nm">${esc(j)}</td><td class="mxs">${mx}</td><td class="got">${v==null?'':f1(v)}</td>${GRADES.map(([k])=>`<td class="ck c${k}">${g==k?'✓':''}</td>`).join('')}</tr>`}).join('');
   const sign='ថ្ងៃទី.......ខែ.......ឆ្នាំ........';
   return`<div class="paper-page rc-page">
 <div class="bk-top"><div class="bk-l">មន្ទីរអប់រំ យុវជន និង កីឡាខេត្តកណ្ដាល<br>ការិយាល័យអប់រំ យុវជន និង កីឡាស្រុកកៀនស្វាយ<br>វិទ្យាល័យសាន់នីវូសំរោងធំ</div><div class="bk-r">ព្រះរាជាណាចក្រកម្ពុជា<br>ជាតិ សាសនា ព្រះមហាក្សត្រ</div></div>
 <div class="doc-title"><h2>លទ្ធផលនៃការសិក្សា${nm}</h2><h3>ឆ្នាំសិក្សា ២០២៦-២០២៧</h3></div>
-<div class="rc-info">សិស្សឈ្មោះ៖ <b>${esc(s.name)}</b> &nbsp; ភេទ <b>${s.sex}</b> &nbsp; ថ្នាក់ទី <b>${kh(s.cls)}</b> &nbsp; សិស្សសរុប <b>${kh(n)}</b> នាក់</div>
-<table class="score-table rc-table"><thead><tr><th rowspan="2">ល.រ</th><th rowspan="2">មុខវិជ្ជា</th><th colspan="2">ពិន្ទុតាមមុខវិជ្ជា</th><th colspan="6">និទ្ទេសតាមមុខវិជ្ជា</th></tr>
-<tr><th>ពិន្ទុអតិបរមា</th><th>ពិន្ទុទទួលបាន</th>${GRADES.map(([k])=>`<th>${k}</th>`).join('')}</tr></thead><tbody>${body}
-<tr><td colspan="2">ពិន្ទុសរុប</td><td>${r.n?f1(r.m):''}</td><td>${r.n?f1(r.t):''}</td><td colspan="2" rowspan="2">វត្តមាន</td><td colspan="2">អវត្តមាន</td><td>${a.X}</td><td>ដង</td></tr>
-<tr><td colspan="2">មធ្យមភាគ</td><td>${r.n?r.mavg.toFixed(2):''}</td><td>${r.n?r.avg.toFixed(2):''}</td><td colspan="2">យឺត</td><td>${a.L}</td><td>ដង</td></tr>
-<tr><td colspan="2">ចំណាត់ថ្នាក់</td><td colspan="2">${rk??''}</td><td colspan="2">និទ្ទេសរួម</td><td colspan="4">${r.n?`<b>${grade(r.pct)}</b> (${f1(r.pct)}%)`:''}</td></tr></tbody></table>
+<div class="rc-info"><span>សិស្សឈ្មោះ៖ <b>${esc(s.name)}</b></span><span>ភេទ <b>${s.sex}</b></span><span>ថ្នាក់ទី <b>${kh(s.cls)}</b></span><span>សិស្សសរុប <b>${kh(n)}</b> នាក់</span></div>
+<table class="score-table rc-table"><colgroup><col style="width:7%"><col style="width:27%"><col style="width:13%"><col style="width:13%">${GRADES.map(()=>'<col style="width:6.7%">').join('')}</colgroup><thead><tr><th rowspan="2">ល.រ</th><th rowspan="2">មុខវិជ្ជា</th><th colspan="2">ពិន្ទុតាមមុខវិជ្ជា</th><th colspan="6">និទ្ទេសតាមមុខវិជ្ជា</th></tr>
+<tr><th>ពិន្ទុអតិបរមា</th><th>ពិន្ទុទទួលបាន</th>${GRADES.map(([k])=>`<th class="h${k}">${k}</th>`).join('')}</tr></thead><tbody>${body}
+<tr><td colspan="2" class="lb">ពិន្ទុសរុប</td><td class="mxs">${r.n?f1(r.m):''}</td><td class="got">${r.n?f1(r.t):''}</td><td colspan="2" rowspan="2">វត្តមាន</td><td colspan="2">អវត្តមាន</td><td>${a.X}</td><td>ដង</td></tr>
+<tr><td colspan="2" class="lb">មធ្យមភាគ</td><td class="mxs">${r.n?r.mavg.toFixed(2):''}</td><td class="got">${r.n?r.avg.toFixed(2):''}</td><td colspan="2">យឺត</td><td>${a.L}</td><td>ដង</td></tr>
+<tr><td colspan="2" class="lb">ចំណាត់ថ្នាក់</td><td colspan="2" class="got"><b>${rk??''}</b></td><td colspan="2" class="lb">និទ្ទេសរួម</td><td colspan="4" class="got">${r.n?`<b>${grade(r.pct)}</b> (${f1(r.pct)}%)`:''}</td></tr></tbody></table>
 <div class="rc-foot"><div class="signature-block" contenteditable="true">បានឃើញ និងឯកភាព<br>${sign}<br><b>នាយកវិទ្យាល័យ</b></div><div class="signature-block" contenteditable="true">${sign}<br><b>គ្រូទទួលបន្ទុកថ្នាក់</b><div class="name-line">ឈ្មោះគ្រូ</div></div></div>
 <div class="rc-note">មតិមាតាបិតា ឬ អាណាព្យាបាល៖<i></i><i></i><i></i></div></div>`}
 function renderCard(){
@@ -411,7 +414,8 @@ function renderBook(){
   const ord=rows.filter(r=>r.pct!=null).sort((a,b)=>b.pct-a.pct);
   ord.forEach((r,i)=>r.rank=i&&r.pct==ord[i-1].pct?ord[i-1].rank:i+1);
 
-  $('#bkTitle').textContent=`បញ្ជីពិន្ទុប្រឡងប្រចាំខែ ${MN[+mo()-1]} ថ្នាក់ទី ${kh(c)}`;
+  $('#bkTitle').textContent=`បញ្ជីពិន្ទុប្រឡងប្រចាំខែ ${MN[+mo()-1]}`;
+  $('#bkSub').textContent=`ថ្នាក់ទី ${kh(c)} ឆ្នាំសិក្សា ២០២៦-២០២៧`;
 
   const head=`<thead><tr><th rowspan="2">ល.រ</th><th rowspan="2">គោត្តនាម-នាម</th><th rowspan="2">ភេទ</th>`
     +L.map(([j])=>`<th rowspan="2" class="v"><span>${esc(j)}</span></th><th rowspan="2" class="v"><span>និទ្ទេស</span></th>`).join('')
@@ -425,14 +429,16 @@ function renderBook(){
   const fem=r=>r.s.sex=='ស្រី';
   const scored=rows.filter(r=>r.pct!=null),pass=scored.filter(r=>r.pct>=50),fail=scored.filter(r=>r.pct<50);
   $('#bkStat').innerHTML=
-    `<div>សិស្សសរុប ${kh(rows.length)} នាក់ ស្រី ${kh(rows.filter(fem).length)} នាក់</div>`
-   +`<div>ជាប់មធ្យមភាគ ${kh(pass.length)} នាក់ ស្រី ${kh(pass.filter(fem).length)} នាក់</div>`
-   +`<div>ធ្លាក់មធ្យមភាគ ${kh(fail.length)} នាក់ ស្រី ${kh(fail.filter(fem).length)} នាក់</div>`;
+    `<div>សិស្សសរុបចំនួន <b class="pk">${rows.length}</b> នាក់ ស្រី <b class="pk">${rows.filter(fem).length}</b> នាក់</div>`
+   +`<div>ជាប់មធ្យមភាគ <b class="pk">${pass.length}</b> នាក់ ស្រី <b class="pk">${pass.filter(fem).length}</b> នាក់</div>`
+   +`<div>ធ្លាក់មធ្យមភាគ <b class="pk">${fail.length}</b> នាក់ ស្រី <b class="pk">${fail.filter(fem).length}</b> នាក់</div>`;
 
-  const cnt=L.map(([j,mx])=>{const k={};GRADES.forEach(x=>k[x[0]]=0);
-    rows.forEach(r=>{const v=r.o[j];if(typeof v=='number')k[grade(v/mx*100)]++});return k});
-  $('#bkMatrix').innerHTML=`<tr><th></th>${L.map(([j])=>`<th class="v"><span>${esc(j)}</span></th>`).join('')}</tr>`
-    +GRADES.map(([gl])=>`<tr><th>${badge(gl)}</th>${cnt.map(k=>`<td>${kh(k[gl])}</td>`).join('')}</tr>`).join('');
+  const cnt=L.map(([j,mx])=>{const k={},f={};GRADES.forEach(x=>{k[x[0]]=0;f[x[0]]=0});
+    rows.forEach(r=>{const v=r.o[j];if(typeof v=='number'){const g=grade(v/mx*100);k[g]++;if(fem(r))f[g]++}});return{k,f}});
+  $('#bkMatrixTitle').hidden=false;
+  $('#bkMatrix').innerHTML=`<tr><th rowspan="2" class="mg">និទ្ទេស</th>${L.map(([j])=>`<th colspan="2" class="ms">${esc(j)}</th>`).join('')}</tr>`
+    +`<tr>${L.map(()=>'<th class="mt">សរុប</th><th class="mt">ស្រី</th>').join('')}</tr>`
+    +GRADES.map(([gl])=>`<tr><th class="mg g${gl}c">${gl}</th>${cnt.map(c=>`<td class="m${gl}">${c.k[gl]}</td><td class="m${gl}">${c.f[gl]}</td>`).join('')}</tr>`).join('');
 }
 
 // ===== 7. FORM HANDLERS & CRUD =====
@@ -603,3 +609,21 @@ $('#lgEye').addEventListener('click',()=>{
   $('#lgEye').setAttribute('aria-pressed',show);
   $('#lgEye').setAttribute('aria-label',show?'លាក់ពាក្យសម្ងាត់':'បង្ហាញពាក្យសម្ងាត់');
   $('#lgEye').classList.toggle('on',show);i.focus()});
+
+
+// ===== តារាងកិត្តិយស (សិស្សពូកែទី ១-៥) =====
+const HON_ORN=(()=>{let o='';const cx=150,cy=35,rx=138,ry=29;
+  for(let i=0;i<46;i++){const a=i/46*2*Math.PI,x=cx+rx*Math.cos(a),y=cy+ry*Math.sin(a),
+    ang=Math.atan2(ry*Math.cos(a),-rx*Math.sin(a))*180/Math.PI,side=i%2?1:-1;
+    o+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="7.5" ry="2.7" transform="rotate(${(ang+side*30).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="${i%3?'#8DBF7A':'#B6D8A4'}"/>`}
+  return o+`<ellipse cx="150" cy="35" rx="138" ry="29" fill="none" stroke="#6FA55E" stroke-width="1.3"/>`})();
+function renderHon(){
+  const c=cls(),ok=c!='ALL',T=$('#honType').value;
+  $('#honEmpty').hidden=ok;$('#honPaper').hidden=!ok;
+  if(!ok)return;
+  const nm={month:'ប្រចាំខែ '+MN[+mo()-1],s1:'ប្រចាំឆមាសទី១',s2:'ប្រចាំឆមាសទី២',year:'ប្រចាំឆ្នាំ'}[T];
+  $('#honSub1').textContent=nm+' ថ្នាក់ទី '+kh(c);
+  $('#honSub2').textContent='ឆ្នាំសិក្សា ២០២៦-២០២៧';
+  const ord=S.filter(s=>s.cls==c).map(s=>({s,r:periodRes(s,T)})).filter(x=>x.r).sort((a,b)=>b.r.pct-a.r.pct).slice(0,5);
+  const cell=(x,i)=>x?`<div class="hn"><div class="hr">${kh(i+1)}</div><div class="hfr"><svg viewBox="0 0 300 70" preserveAspectRatio="none" aria-hidden="true">${HON_ORN}</svg><b>${esc(x.s.name)}</b></div></div>`:'';
+  $('#honBody').innerHTML=ord.length?`<div class="hrow">${cell(ord[0],0)}</div><div class="hrow">${cell(ord[1],1)}${cell(ord[2],2)}</div><div class="hrow">${cell(ord[3],3)}${cell(ord[4],4)}</div>`:'<p class="empty">មិនទាន់មានពិន្ទុសម្រាប់ជ្រើសសិស្សពូកែ</p>'}

@@ -949,3 +949,17 @@ select:focus {
 
 /* nowrap fixes */
 .roles button, .seg button { white-space: nowrap; }
+
+/* ===== តារាងពិន្ទុ: របារ scroll ខាងលើ + ជួរឈ្មោះជាប់ ===== */
+.tscroll{overflow-x:auto;overflow-y:hidden;height:16px;position:sticky;top:0;z-index:6;background:var(--card);margin-bottom:6px}
+.tscroll div{height:1px}
+.tscroll::-webkit-scrollbar{height:12px}
+.tscroll::-webkit-scrollbar-thumb{background:#B9C2DD;border-radius:8px}
+.tscroll::-webkit-scrollbar-track{background:var(--bg);border-radius:8px}
+.sctable th:nth-child(1),.sctable td:nth-child(1){position:sticky;left:0;z-index:2;min-width:44px;width:44px;background:#fff}
+.sctable th:nth-child(2),.sctable td:nth-child(2){position:sticky;left:44px;z-index:2;min-width:130px;white-space:nowrap;background:#fff;box-shadow:2px 0 0 var(--line)}
+.sctable th:nth-child(1),.sctable th:nth-child(2){background:#F9FAFC;z-index:3}
+.sctable tbody tr:hover td:nth-child(1),.sctable tbody tr:hover td:nth-child(2){background:#FAFBFE}
+.sctable td{padding-top:6px;padding-bottom:6px}
+.sctable th{white-space:nowrap}
+@media (max-width:900px){.tscroll{top:112px}.sctable th:nth-child(2),.sctable td:nth-child(2){min-width:104px}}

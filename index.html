@@ -6,7 +6,7 @@
 <title>ប្រព័ន្ធគ្រប់គ្រងសិស្ស</title>
 <meta name="theme-color" content="#3156D3">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;500;700&family=Moul&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 <!-- Supabase JS Client CDN -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -17,7 +17,7 @@
     <h2>ចូលប្រើប្រព័ន្ធ</h2>
     <p>វិទ្យាល័យសាន់នីវូសំរោងធំ · សម្រាប់គ្រូបង្រៀនប៉ុណ្ណោះ</p>
     <label>អ៊ីមែល<input type="email" id="lgEmail" required autocomplete="username"></label>
-    <label>ពាក្យសម្ងាត់<input type="password" id="lgPass" required autocomplete="current-password"></label>
+    <label>ពាក្យសម្ងាត់<span class="pw"><input type="password" id="lgPass" required autocomplete="current-password"><button type="button" class="eye" id="lgEye" aria-label="បង្ហាញពាក្យសម្ងាត់" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>
     <p id="lgErr" class="lerr" role="alert"></p>
     <button class="btn" id="lgBtn">ចូល</button>
   </form>
@@ -52,12 +52,13 @@
 
   <div id="teacherArea">
     <div id="pDash">
+      <div class="hero" id="hero"></div>
       <div class="stats" id="stats"></div>
       <div class="dgrid">
-        <div class="card"><h2>ការបែងចែកនិទ្ទេស</h2><div id="dGrades"></div></div>
-        <div class="card"><h2>មធ្យមភាគតាមថ្នាក់ (%)</h2><div id="dClass"></div></div>
-        <div class="card"><h2>សិស្សពូកែ ៥ នាក់ដំបូង</h2><div id="dTop"></div></div>
-        <div class="card"><h2>វត្តមាន</h2><div id="dAtt"></div></div>
+        <div class="card"><h2>ការបែងចែកនិទ្ទេស</h2><p class="sub">ចំនួនសិស្សតាមនិទ្ទេសនីមួយៗ</p><div id="dGrades"></div></div>
+        <div class="card"><h2>មធ្យមភាគតាមថ្នាក់ (%)</h2><p class="sub">ពណ៌ក្រហម = ក្រោម ៥០%</p><div id="dClass"></div></div>
+        <div class="card"><h2>សិស្សពូកែ ៥ នាក់ដំបូង</h2><p class="sub">តាមភាគរយពិន្ទុសរុប</p><div id="dTop"></div></div>
+        <div class="card"><h2>វត្តមាន</h2><p class="sub">តាមថ្ងៃដែលបានជ្រើសក្នុងផ្ទាំងវត្តមាន</p><div id="dAtt"></div></div>
       </div>
     </div>
 
@@ -84,7 +85,7 @@
             <button class="btn" style="background:#4f46e5" onclick="pushAllToSupabase()">Sync ទៅ Supabase</button>
           </div>
         </div>
-        <div class="tw">
+        <div class="tw tall">
           <table class="std-table">
             <thead>
               <tr>
@@ -221,6 +222,6 @@
   </div>
 </main>
 </div>
-<script src="script.js?v=11"></script>
+<script src="script.js?v=12"></script>
 </body>
 </html>

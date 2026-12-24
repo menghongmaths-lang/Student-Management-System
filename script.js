@@ -120,12 +120,25 @@ const tot=s=>{const p=pt(s,'ALL');return p?`<b>${p.t}</b> <small>/${p.m} · ${f1
 function switchRole(r){const T=r=='teacher';isT=T;
   $('#teacherArea').hidden=!T;$('#tabs').hidden=!T;$('#studentDashboard').hidden=T;$('#lblClass').hidden=!T;$('#lblSubj').hidden=!T;
   $('#btnTeacher').classList.toggle('on',T);$('#btnStudent').classList.toggle('on',!T);
-  $('#headerTitle').textContent=T?'ប្រព័ន្ធគ្រប់គ្រងទិន្នន័យ និងពិន្ទុសិស្ស (សម្រាប់គ្រូបង្រៀន)':'ប្រព័ន្ធពិនិត្យមើលពិន្ទុសិក្សា (សម្រាប់សិស្សានុសិស្ស)';
-  $('#headerDesc').textContent=T?'គ្រប់គ្រង បញ្ចូលពិន្ទុសិស្ស និងគណនាមធ្យមភាគដោយស្វ័យប្រវត្តិ។':'ស្វែងរក និងពិនិត្យមើលលទ្ធផលប្រឡងប្រចាំខែរបស់អ្នក។'}
-function showTab(id){['pCard','pPeriod','pDash','pStu','pSc','pAt','officialSection','pBook'].forEach(x=>$('#'+x).hidden=x!=id);
+  updateHeader()}
+let curTab='pDash',monthPicked=false;
+function updateHeader(){
+  if(!isT){$('#headerTitle').textContent='ពិនិត្យលទ្ធផលសិក្សា';$('#headerDesc').textContent='វាយឈ្មោះសិស្ស ដើម្បីមើលពិន្ទុប្រចាំខែ។';return}
+  const b=document.querySelector('#tabs button[data-t="'+curTab+'"]');
+  $('#headerTitle').textContent=b?b.dataset.title:'';
+  const c=cls();$('#headerDesc').textContent=(c=='ALL'?'ថ្នាក់ទាំងអស់':'ថ្នាក់ '+c)+' · ខែ'+MN[+mo()-1]}
+// ជ្រើសខែចុងក្រោយដែលមានពិន្ទុ (តាមលំដាប់ឆ្នាំសិក្សា ១១→១០)
+function autoMonth(){
+  if(monthPicked)return;
+  const has=m=>Object.values(SC).some(o=>o&&o[m]&&Object.keys(o[m]).length);
+  if(has(mo()))return;
+  const order=['11','12','01','02','03','04','05','06','07','08','09','10'];
+  const last=order.filter(has).pop();
+  if(last)$('#selMonth').value=last}
+function showTab(id){curTab=id;updateHeader();['pCard','pPeriod','pDash','pStu','pSc','pAt','officialSection','pBook'].forEach(x=>$('#'+x).hidden=x!=id);
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==id))}
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.t)showTab(b.dataset.t)};
-function render(){renderLv();fillSubj();renderGrid();renderAt();renderRest()}
+function render(){autoMonth();updateHeader();renderLv();fillSubj();renderGrid();renderAt();renderRest()}
 
 function renderRest(){
   const C=inCls(),q=$('#q').value.trim().toLowerCase(),L=C.filter(s=>s.name.toLowerCase().includes(q)),R=ranks(C);
@@ -450,7 +463,7 @@ renderSem();
 switchRole('teacher');
 showTab('pDash');
 render();
-syncFromSupabase();
+startApp();
 
 // ===== មុខងារ Auto Sync ទិន្នន័យទៅ Supabase ដោយស្វ័យប្រវត្តិ =====
 async function pushAllToSupabase(isManual = false) {
@@ -524,3 +537,22 @@ async function pushAllToSupabase(isManual = false) {
     console.error("Auto Sync Error:", err.message);
   }
 }
+
+
+// ===== 9. LOGIN (Supabase Auth) =====
+async function startApp(){
+  const {data}=await _supabase.auth.getSession();
+  if(data&&data.session){$('#login').hidden=true;document.querySelector('.app').hidden=false;syncFromSupabase()}
+  else{document.querySelector('.app').hidden=true;$('#login').hidden=false}
+}
+$('#loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();const b=$('#lgBtn'),er=$('#lgErr');er.textContent='';b.disabled=true;
+  const {error}=await _supabase.auth.signInWithPassword({email:$('#lgEmail').value.trim(),password:$('#lgPass').value});
+  b.disabled=false;
+  if(error){er.textContent='អ៊ីមែល ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ';return}
+  $('#lgPass').value='';startApp()});
+async function logout(){
+  await _supabase.auth.signOut();
+  try{localStorage.removeItem('sms4')}catch(e){}
+  location.reload()}
+_supabase.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'){document.querySelector('.app').hidden=true;$('#login').hidden=false}});

@@ -675,12 +675,12 @@ function renderCert(){
 function certHtml(s,rank,per){
   const g=s.cls.slice(0,2),k=s.cls.slice(2);
   return`<div class="cert-wrap"><div class="cert" contenteditable="true">
-<img class="c-wm" src="assets/cert-emblem.png" alt="">
-<img class="c-em" src="assets/cert-emblem.png" alt="">
+<img class="c-wm" src="cert-emblem.png" alt="">
+<img class="c-em" src="cert-emblem.png" alt="">
 <div class="c-kh">ព្រះរាជាណាចក្រកម្ពុជា<br>ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
 <div class="c-left">ការិយាល័យអប់រំ យុវជន និងកីឡា<br>ស្រុក កៀនស្វាយ<br>វិទ្យាល័យសាន់នីវូសំរោងធំ<br><span class="c-no">លេខ៖ ……………………</span></div>
 <div class="c-title">ប័ណ្ណសរសើរ</div>
-<img class="c-div" src="assets/cert-divider.png" alt="">
+<img class="c-div" src="cert-divider.png" alt="">
 <div class="c-sub">នាយកសាលាវិទ្យាល័យ សាន់នីវូសំរោងធំ</div>
 <div class="c-body">សូមសរសើរសិស្សឈ្មោះ <b class="c-name">${esc(s.name)}</b> ភេទ <b>${s.sex}</b> រៀនថ្នាក់ទី <b>${kh(g)} (${esc(k)})</b> នៃវិទ្យាល័យ សាន់នីវូសំរោងធំ ដែលទទួលបានលទ្ធផលល្អក្នុងការសិក្សា និងទទួលបានចំណាត់ថ្នាក់លេខ <b class="c-rank">${kh(rank)}</b> ក្នុង${per} ឆ្នាំសិក្សា ២០២៦ - ២០២៧ ។</div>
 <div class="c-sign">ថ្ងៃចន្ទ៥កើត ខែមិគសិរ ឆ្នាំមមី អដ្ឋស័ក ពុទ្ធសករាជ ២៥៧០<br>ធ្វើនៅសំរោងធំ ថ្ងៃទី១៤ ខែធ្នូ ឆ្នាំ២០២៦<br><b>នាយកសាលា</b></div>

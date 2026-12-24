@@ -136,7 +136,7 @@ function autoMonth(){
   const order=['11','12','01','02','03','04','05','06','07','08','09','10'];
   const last=order.filter(has).pop();
   if(last)$('#selMonth').value=last}
-function showTab(id){curTab=id;updateHeader();setTimeout(()=>{if(typeof syncTopScroll=='function')syncTopScroll()},0);['pCard','pPeriod','pDash','pStu','pSc','pAt','officialSection','pBook','pHon','pAbs'].forEach(x=>$('#'+x).hidden=x!=id);
+function showTab(id){curTab=id;updateHeader();setTimeout(()=>{if(typeof syncTopScroll=='function')syncTopScroll();renderCert()},0);['pCard','pPeriod','pDash','pStu','pSc','pAt','officialSection','pBook','pHon','pAbs','pCert'].forEach(x=>$('#'+x).hidden=x!=id);
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==id))}
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.t)showTab(b.dataset.t)};
 function render(){autoMonth();updateHeader();renderLv();fillSubj();renderGrid();renderAt();renderRest()}
@@ -154,7 +154,7 @@ function renderRest(){
    +_card('c3','<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/>','អត្រាជាប់ (≥៥០%)',pass,V.length?passN+' / '+V.length+' នាក់':'-')
    +_card('c4','<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/>','វត្តមានថ្ងៃ '+esc(d),ar,mk.length+' / '+C.length+' បានកត់ត្រា');
   $('#studentTableBody').innerHTML=L.length?L.map((s,i)=>{const p=pt(s),a=attMonth(s.id);return`<tr><td>${i+1}</td><td><div class="who"><i class="av ${s.sex=='ស្រី'?'f':'m'}">${esc([...s.name.trim()][0]||'?')}</i><b>${esc(s.name)}</b></div></td><td><span class="sx ${s.sex=='ស្រី'?'f':'m'}">${s.sex}</span></td><td><span class="cl">${s.cls}</span></td><td>${p?`<b>${p.t}</b><small>/${p.m}</small>`:'-'}</td><td>${badge(grade(val(s)))}</td><td>${a.X}${a.L?` <small>(យឺត ${a.L})</small>`:''}</td><td class="act"><button onclick="editStudent(${s.id})">កែ</button><button class="del" onclick="deleteStudent(${s.id})">លុប</button></td></tr>`}).join(''):'<tr><td colspan="8" class="empty">មិនទាន់មានសិស្ស</td></tr>';
-  renderOfficial(C,R);renderBook();renderDash(C);renderPeriod();renderCard();renderHon();renderAbs()}
+  renderOfficial(C,R);renderBook();renderDash(C);renderPeriod();renderCard();renderHon();renderAbs();renderCert()}
 
 function renderLv(){
   $('#lvTabs').innerHTML=LV.map(([k,n])=>`<button class="${k==lv?'on':''}" onclick="setLv('${k}')">${n}</button>`).join('');
@@ -654,3 +654,34 @@ function renderAbs(){
     const v=(AT[s.id]||{})[ds(n)],k=MK[v];
     return`<td class="${isHol(n)?'hol':''}${k?' mk-'+k[1]:''}">${k?k[0]:''}</td>`}).join('')}</tr>`).join('')||`<tr><td colspan="34" class="empty">មិនមានសិស្សក្នុងថ្នាក់នេះ</td></tr>`;
   $('#absFoot').innerHTML=`<div class="ab-note">សម្គាល់៖ មានច្បាប់ <b>P</b> · គ្មានច្បាប់ <b>A</b> · យឺត <b>L</b> · <b>S</b> ថ្ងៃឈប់សម្រាក · <b>N</b> ថ្ងៃលើសក្នុងខែ</div><div class="ab-cnt">សិស្សសរុបចំនួន <b class="pk">${C.length}</b> នាក់ ស្រី <b class="pk">${fem}</b> នាក់</div>`}
+
+
+// ===== ប័ណ្ណសរសើរ (តាមថ្នាក់នីមួយៗ) =====
+function renderCert(){
+  if(typeof curTab=='undefined'||curTab!=='pCert')return;
+  const sel=$('#ctClass'),v=sel.value||'ALL';
+  const have=CLASSES.filter(c=>S.some(s=>s.cls==c));
+  sel.innerHTML='<option value="ALL">គ្រប់ថ្នាក់</option>'+have.map(c=>`<option>${c}</option>`).join('');
+  sel.value=have.includes(v)||v=='ALL'?v:'ALL';
+  const T=$('#ctType').value,N=+$('#ctN').value,L=sel.value=='ALL'?have:[sel.value];
+  const per={month:'ខែ'+MN[+mo()-1],s1:'ឆមាសទី១',s2:'ឆមាសទី២',year:'ឆ្នាំ'}[T];
+  let html='',total=0;
+  L.forEach(c=>{
+    const ord=S.filter(s=>s.cls==c).map(s=>({s,r:periodRes(s,T)})).filter(x=>x.r).sort((a,b)=>b.r.pct-a.r.pct);
+    ord.forEach((x,i)=>x.rank=i&&x.r.pct==ord[i-1].r.pct?ord[i-1].rank:i+1);
+    ord.filter(x=>x.rank<=N).forEach(x=>{total++;html+=certHtml(x.s,x.rank,per)})});
+  $('#ctInfo').textContent=total?`បានបង្កើតប័ណ្ណសរសើរ ${total} សន្លឹក · ${per} · អាចចុចលើអត្ថបទក្នុងប័ណ្ណដើម្បីកែ (ថ្ងៃខែ លេខ ហត្ថលេខា)`:'';
+  $('#ctBox').innerHTML=html||'<p class="empty">មិនទាន់មានពិន្ទុសម្រាប់បង្កើតប័ណ្ណសរសើរ</p>'}
+function certHtml(s,rank,per){
+  const g=s.cls.slice(0,2),k=s.cls.slice(2);
+  return`<div class="cert-wrap"><div class="cert" contenteditable="true">
+<img class="c-wm" src="assets/cert-emblem.png" alt="">
+<img class="c-em" src="assets/cert-emblem.png" alt="">
+<div class="c-kh">ព្រះរាជាណាចក្រកម្ពុជា<br>ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
+<div class="c-left">ការិយាល័យអប់រំ យុវជន និងកីឡា<br>ស្រុក កៀនស្វាយ<br>វិទ្យាល័យសាន់នីវូសំរោងធំ<br><span class="c-no">លេខ៖ ……………………</span></div>
+<div class="c-title">ប័ណ្ណសរសើរ</div>
+<img class="c-div" src="assets/cert-divider.png" alt="">
+<div class="c-sub">នាយកសាលាវិទ្យាល័យ សាន់នីវូសំរោងធំ</div>
+<div class="c-body">សូមសរសើរសិស្សឈ្មោះ <b class="c-name">${esc(s.name)}</b> ភេទ <b>${s.sex}</b> រៀនថ្នាក់ទី <b>${kh(g)} (${esc(k)})</b> នៃវិទ្យាល័យ សាន់នីវូសំរោងធំ ដែលទទួលបានលទ្ធផលល្អក្នុងការសិក្សា និងទទួលបានចំណាត់ថ្នាក់លេខ <b class="c-rank">${kh(rank)}</b> ក្នុង${per} ឆ្នាំសិក្សា ២០២៦ - ២០២៧ ។</div>
+<div class="c-sign">ថ្ងៃចន្ទ៥កើត ខែមិគសិរ ឆ្នាំមមី អដ្ឋស័ក ពុទ្ធសករាជ ២៥៧០<br>ធ្វើនៅសំរោងធំ ថ្ងៃទី១៤ ខែធ្នូ ឆ្នាំ២០២៦<br><b>នាយកសាលា</b></div>
+</div></div>`}

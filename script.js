@@ -145,8 +145,14 @@ function renderRest(){
   const V=C.map(s=>val(s)).filter(v=>v!=null),m=V.length?V.reduce((a,b)=>a+b,0)/V.length:null;
   const pass=V.length?Math.round(V.filter(v=>v>=50).length/V.length*100)+'%':'-';
   const d=$('#atDay').value,mk=C.filter(s=>(AT[s.id]||{})[d]),ar=mk.length?Math.round(mk.filter(s=>AT[s.id][d]!='X').length/mk.length*100)+'%':'-';
-  $('#stats').innerHTML=`<div class="stat"><span>សិស្សសរុប</span><b>${C.length}</b></div><div class="stat"><span>មធ្យមភាគ (%)</span><b>${m==null?'-':f1(m)}</b></div><div class="stat"><span>អត្រាជាប់ (≥៥០%)</span><b>${pass}</b></div><div class="stat"><span>វត្តមានថ្ងៃ ${esc(d)}</span><b>${ar}</b></div>`;
-  $('#studentTableBody').innerHTML=L.length?L.map((s,i)=>{const p=pt(s),a=attMonth(s.id);return`<tr><td>${i+1}</td><td><b>${esc(s.name)}</b></td><td>${s.sex}</td><td>${s.cls}</td><td>${p?`<b>${p.t}</b><small>/${p.m}</small>`:'-'}</td><td>${badge(grade(val(s)))}</td><td>${a.X}${a.L?` <small>(យឺត ${a.L})</small>`:''}</td><td class="act"><button onclick="editStudent(${s.id})">កែ</button><button class="del" onclick="deleteStudent(${s.id})">លុប</button></td></tr>`}).join(''):'<tr><td colspan="8" class="empty">មិនទាន់មានសិស្ស</td></tr>';
+  const _ic=p=>`<svg viewBox="0 0 24 24">${p}</svg>`,_card=(c,i,l,v,sb)=>`<div class="stat ${c}"><div class="si">${_ic(i)}</div><div><span>${l}</span><b>${v}</b><small>${sb}</small></div></div>`;
+  const passN=V.filter(v=>v>=50).length;
+  $('#stats').innerHTML=
+    _card('c1','<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5c2 .8 3.5 2.8 3.5 5.5"/>','សិស្សសរុប',C.length,cls()=='ALL'?'ថ្នាក់ទាំងអស់':'ថ្នាក់ '+esc(cls()))
+   +_card('c2','<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>','មធ្យមភាគ (%)',m==null?'-':f1(m),m==null?'មិនទាន់មានពិន្ទុ':'និទ្ទេស '+grade(m))
+   +_card('c3','<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/>','អត្រាជាប់ (≥៥០%)',pass,V.length?passN+' / '+V.length+' នាក់':'-')
+   +_card('c4','<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/>','វត្តមានថ្ងៃ '+esc(d),ar,mk.length+' / '+C.length+' បានកត់ត្រា');
+  $('#studentTableBody').innerHTML=L.length?L.map((s,i)=>{const p=pt(s),a=attMonth(s.id);return`<tr><td>${i+1}</td><td><div class="who"><i class="av ${s.sex=='ស្រី'?'f':'m'}">${esc([...s.name.trim()][0]||'?')}</i><b>${esc(s.name)}</b></div></td><td><span class="sx ${s.sex=='ស្រី'?'f':'m'}">${s.sex}</span></td><td><span class="cl">${s.cls}</span></td><td>${p?`<b>${p.t}</b><small>/${p.m}</small>`:'-'}</td><td>${badge(grade(val(s)))}</td><td>${a.X}${a.L?` <small>(យឺត ${a.L})</small>`:''}</td><td class="act"><button onclick="editStudent(${s.id})">កែ</button><button class="del" onclick="deleteStudent(${s.id})">លុប</button></td></tr>`}).join(''):'<tr><td colspan="8" class="empty">មិនទាន់មានសិស្ស</td></tr>';
   renderOfficial(C,R);renderBook();renderDash(C);renderPeriod();renderCard()}
 
 function renderLv(){
@@ -275,7 +281,7 @@ function rmSubject(k){const g=lv,L=SUBJ[g]??=cp(OFF[g]||[]);if(!confirm('លុ�
 function renderAt(){const C=inCls(),d=$('#atDay').value,c={P:0,L:0,X:0,N:0};
   C.forEach(s=>c[(AT[s.id]||{})[d]||'N']++);
   $('#atStats').innerHTML=`<span class="chip">មក ${c.P}</span><span class="chip">យឺត ${c.L}</span><span class="chip">អវត្តមាន ${c.X}</span><span class="chip">មិនទាន់កត់ត្រា ${c.N}</span>`;
-  $('#atBody').innerHTML=C.length?C.map((s,i)=>{const a=attMonth(s.id),v=(AT[s.id]||{})[d];return`<tr><td>${i+1}</td><td>${esc(s.name)}</td><td><span class="seg">${Object.keys(NAME).map(k=>`<button class="${k} ${v==k?'on':''}" onclick="setAt(${s.id},'${k}')">${NAME[k]}</button>`).join('')}</span></td><td>មក ${a.P} · យឺត ${a.L} · ខ្វះ ${a.X}</td></tr>`}).join(''):'<tr><td colspan="4" class="empty">មិនមានសិស្សក្នុងថ្នាក់នេះ</td></tr>'}
+  $('#atBody').innerHTML=C.length?C.map((s,i)=>{const a=attMonth(s.id),v=(AT[s.id]||{})[d];return`<tr><td>${i+1}</td><td><div class="who"><i class="av ${s.sex=='ស្រី'?'f':'m'}">${esc([...s.name.trim()][0]||'?')}</i>${esc(s.name)}</div></td><td><span class="seg">${Object.keys(NAME).map(k=>`<button class="${k} ${v==k?'on':''}" onclick="setAt(${s.id},'${k}')">${NAME[k]}</button>`).join('')}</span></td><td>មក ${a.P} · យឺត ${a.L} · ខ្វះ ${a.X}</td></tr>`}).join(''):'<tr><td colspan="4" class="empty">មិនមានសិស្សក្នុងថ្នាក់នេះ</td></tr>'}
 function setAt(id,v){const d=$('#atDay').value;if(!d)return;const o=AT[id]??={};if(o[d]==v)delete o[d];else o[d]=v;save('attendance', id);renderAt();renderRest()}
 function allPresent(){const d=$('#atDay').value;if(!d)return;inCls().forEach(s=>{ (AT[s.id]??={})[d]='P'; save('attendance', s.id); });renderAt();renderRest()}
 
@@ -302,14 +308,18 @@ function renderDash(C){
   const bar=(l,p,t,c)=>`<div class="br"><span>${l}</span><div class="bt"><i style="width:${Math.min(100,Math.max(0,p))}%;background:${c}"></i></div><b>${t}</b></div>`;
   const cnt={};GRADES.forEach(x=>cnt[x[0]]=0);C.forEach(s=>{const v=val(s);if(v!=null)cnt[grade(v)]++});
   const mxc=Math.max(1,...Object.values(cnt));
-  $('#dGrades').innerHTML=GRADES.map(([g])=>bar(g,cnt[g]/mxc*100,cnt[g]+' នាក់',GC[g])).join('');
+  const scored=C.filter(s=>val(s)!=null).length,pc=C.length?Math.round(scored/C.length*100):0;
+  $('#hero').innerHTML=`<div><h2>ទិដ្ឋភាពទូទៅ · ខែ${MN[+mo()-1]}</h2><p>${cls()=='ALL'?'ថ្នាក់ទាំងអស់':'ថ្នាក់ '+esc(cls())} · បានបញ្ចូលពិន្ទុ ${scored} / ${C.length} នាក់</p></div><div class="hp"><div class="hbar"><i style="width:${pc}%"></i></div><b>${pc}%</b></div>`;
+  $('#dGrades').innerHTML=scored?`<div class="vcols">${GRADES.map(([g])=>`<div class="vc"><b>${cnt[g]}</b><div class="vbar"><i style="height:${Math.max(cnt[g]?4:0,cnt[g]/mxc*100)}%;background:${GC[g]}"></i></div><span>${g}</span></div>`).join('')}</div>`:none;
   const rows=CLASSES.map(c=>{const V=S.filter(s=>s.cls==c).map(s=>val(s)).filter(v=>v!=null);return V.length?[c,V.reduce((a,b)=>a+b,0)/V.length]:null}).filter(Boolean);
   $('#dClass').innerHTML=rows.length?rows.map(([c,a])=>bar(c,a,f1(a)+'%',a>=50?'#3B82D6':'#D64545')).join(''):none;
   const T=C.filter(s=>val(s)!=null).sort((a,b)=>val(b)-val(a)).slice(0,5);
   $('#dTop').innerHTML=T.length?'<ol class="top5">'+T.map(s=>`<li><span><b>${esc(s.name)}</b><small>ថ្នាក់ ${s.cls}</small></span><em>${f1(val(s))}%</em></li>`).join('')+'</ol>':none;
   const d=$('#atDay').value,c={P:0,L:0,X:0,N:0};C.forEach(s=>c[(AT[s.id]||{})[d]||'N']++);
-  const n=C.length||1,AC={P:'#17795A',L:'#B7791F',X:'#B42318'};
-  $('#dAtt').innerHTML=`<p class="hint">ថ្ងៃទី ${esc(d)}</p><div class="abar">${Object.keys(AC).map(k=>`<i style="width:${c[k]/n*100}%;background:${AC[k]}"></i>`).join('')}</div><div class="chips" style="margin-top:12px"><span class="chip">មក ${c.P}</span><span class="chip">យឺត ${c.L}</span><span class="chip">អវត្តមាន ${c.X}</span><span class="chip">មិនទាន់កត់ត្រា ${c.N}</span></div>`}
+  const n=C.length||1,AC={P:'#1F9D6B',L:'#D9901A',X:'#D64545',N:'#E6E8F0'},LB={P:'មក',L:'យឺត',X:'អវត្តមាន',N:'មិនទាន់កត់ត្រា'};
+  let acc=0;const stops=Object.keys(AC).map(k=>{const a0=acc;acc+=c[k]/n*100;return `${AC[k]} ${a0}% ${acc}%`}).join(',');
+  const marked=c.P+c.L+c.X,rate=marked?Math.round((c.P+c.L)/marked*100)+'%':'-';
+  $('#dAtt').innerHTML=`<p class="hint">ថ្ងៃទី ${esc(d)}</p><div class="donutw"><div class="donut" style="background:conic-gradient(${stops})"><div><b>${rate}</b><small>មកសិក្សា</small></div></div><div class="legend">${Object.keys(AC).map(k=>`<div><i style="background:${AC[k]}"></i>${LB[k]}<b>${c[k]}</b></div>`).join('')}</div></div>`}
 
 const avgOf=a=>a.reduce((x,y)=>x+y,0)/a.length;
 const monthRes=(s,m)=>{const o=(SC[s.id]||{})[m]||{};let t=0,mx=0,n=0;
@@ -571,3 +581,10 @@ async function logout(){
   try{localStorage.removeItem('sms4')}catch(e){}
   location.reload()}
 _supabase.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'){document.querySelector('.app').hidden=true;$('#login').hidden=false}});
+
+$('#lgEye').addEventListener('click',()=>{
+  const i=$('#lgPass'),show=i.type==='password';
+  i.type=show?'text':'password';
+  $('#lgEye').setAttribute('aria-pressed',show);
+  $('#lgEye').setAttribute('aria-label',show?'លាក់ពាក្យសម្ងាត់':'បង្ហាញពាក្យសម្ងាត់');
+  $('#lgEye').classList.toggle('on',show);i.focus()});

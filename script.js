@@ -7,7 +7,7 @@ const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const GRADES=[['A',90],['B',80],['C',70],['D',60],['E',50],['F',0]];
 const CLASSES=[10,11,12].flatMap(g=>[...'ABCDE'].map(c=>g+c));
 const MN=['មករា','កុម្ភៈ','មីនា','មេសា','ឧសភា','មិថុនា','កក្កដា','សីហា','កញ្ញា','តុលា','វិច្ឆិកា','ធ្នូ'];
-const NAME={P:'មក',L:'យឺត',X:'អវត្តមាន'};
+const NAME={P:'មក',E:'មានច្បាប់',L:'យឺត',X:'អត់ច្បាប់'};
 
 const cp=L=>L.map(x=>[...x]);
 const G10=[['អក្សរសាស្ត្រខ្មែរ',150],['គណិតវិទ្យា',150],['រូបវិទ្យា',50],['គីមីវិទ្យា',37],['ជីវវិទ្យា',38],['ផែនដី និងបរិស្ថានវិទ្យា',25],['ប្រវត្តិវិទ្យា',37],['ភូមិវិទ្យា',38],['សីលធម៌-ពលរដ្ឋវិជ្ជា',38],['សេដ្ឋកិច្ច',37],['ភាសាបរទេស',100],['អប់រំកាយ កីឡា និងសុខភាព',50],['បំណិនជីវិតតាមមូលដ្ឋាន',50]];
@@ -112,7 +112,7 @@ function pt(s,j=sj()){const o=sc(s.id),L=subs(s);
   if(j=='ALL'){let t=0,m=0,n=0;L.forEach(([x,mx])=>{if(typeof o[x]=='number'){t+=o[x];m+=mx;n++}});return n?{t,m}:null}
   const e=L.find(x=>x[0]==j);return e&&typeof o[j]=='number'?{t:o[j],m:e[1]}:null}
 const val=(s,j)=>{const p=pt(s,j);return p?p.t/p.m*100:null};
-function attMonth(id){const c={P:0,L:0,X:0};Object.entries(AT[id]||{}).forEach(([d,v])=>{if(d.slice(5,7)==mo())c[v]++});return c}
+function attMonth(id){const c={P:0,L:0,X:0,E:0};Object.entries(AT[id]||{}).forEach(([d,v])=>{if(d.slice(5,7)==mo())c[v]++});return c}
 const inCls=()=>S.filter(s=>cls()=='ALL'||s.cls==cls());
 function ranks(L){const o=L.filter(s=>val(s)!=null).sort((a,b)=>val(b)-val(a)),r={};
   o.forEach((s,i)=>r[s.id]=i&&val(s)==val(o[i-1])?r[o[i-1].id]:i+1);return r}
@@ -136,7 +136,7 @@ function autoMonth(){
   const order=['11','12','01','02','03','04','05','06','07','08','09','10'];
   const last=order.filter(has).pop();
   if(last)$('#selMonth').value=last}
-function showTab(id){curTab=id;updateHeader();setTimeout(()=>{if(typeof syncTopScroll=='function')syncTopScroll()},0);['pCard','pPeriod','pDash','pStu','pSc','pAt','officialSection','pBook','pHon'].forEach(x=>$('#'+x).hidden=x!=id);
+function showTab(id){curTab=id;updateHeader();setTimeout(()=>{if(typeof syncTopScroll=='function')syncTopScroll()},0);['pCard','pPeriod','pDash','pStu','pSc','pAt','officialSection','pBook','pHon','pAbs'].forEach(x=>$('#'+x).hidden=x!=id);
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==id))}
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.t)showTab(b.dataset.t)};
 function render(){autoMonth();updateHeader();renderLv();fillSubj();renderGrid();renderAt();renderRest()}
@@ -145,7 +145,7 @@ function renderRest(){
   const C=inCls(),q=$('#q').value.trim().toLowerCase(),L=C.filter(s=>s.name.toLowerCase().includes(q)),R=ranks(C);
   const V=C.map(s=>val(s)).filter(v=>v!=null),m=V.length?V.reduce((a,b)=>a+b,0)/V.length:null;
   const pass=V.length?Math.round(V.filter(v=>v>=50).length/V.length*100)+'%':'-';
-  const d=$('#atDay').value,mk=C.filter(s=>(AT[s.id]||{})[d]),ar=mk.length?Math.round(mk.filter(s=>AT[s.id][d]!='X').length/mk.length*100)+'%':'-';
+  const d=$('#atDay').value,mk=C.filter(s=>(AT[s.id]||{})[d]),ar=mk.length?Math.round(mk.filter(s=>AT[s.id][d]!='X'&&AT[s.id][d]!='E').length/mk.length*100)+'%':'-';
   const _ic=p=>`<svg viewBox="0 0 24 24">${p}</svg>`,_card=(c,i,l,v,sb)=>`<div class="stat ${c}"><div class="si">${_ic(i)}</div><div><span>${l}</span><b>${v}</b><small>${sb}</small></div></div>`;
   const passN=V.filter(v=>v>=50).length;
   $('#stats').innerHTML=
@@ -154,7 +154,7 @@ function renderRest(){
    +_card('c3','<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/>','អត្រាជាប់ (≥៥០%)',pass,V.length?passN+' / '+V.length+' នាក់':'-')
    +_card('c4','<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/>','វត្តមានថ្ងៃ '+esc(d),ar,mk.length+' / '+C.length+' បានកត់ត្រា');
   $('#studentTableBody').innerHTML=L.length?L.map((s,i)=>{const p=pt(s),a=attMonth(s.id);return`<tr><td>${i+1}</td><td><div class="who"><i class="av ${s.sex=='ស្រី'?'f':'m'}">${esc([...s.name.trim()][0]||'?')}</i><b>${esc(s.name)}</b></div></td><td><span class="sx ${s.sex=='ស្រី'?'f':'m'}">${s.sex}</span></td><td><span class="cl">${s.cls}</span></td><td>${p?`<b>${p.t}</b><small>/${p.m}</small>`:'-'}</td><td>${badge(grade(val(s)))}</td><td>${a.X}${a.L?` <small>(យឺត ${a.L})</small>`:''}</td><td class="act"><button onclick="editStudent(${s.id})">កែ</button><button class="del" onclick="deleteStudent(${s.id})">លុប</button></td></tr>`}).join(''):'<tr><td colspan="8" class="empty">មិនទាន់មានសិស្ស</td></tr>';
-  renderOfficial(C,R);renderBook();renderDash(C);renderPeriod();renderCard();renderHon()}
+  renderOfficial(C,R);renderBook();renderDash(C);renderPeriod();renderCard();renderHon();renderAbs()}
 
 function renderLv(){
   $('#lvTabs').innerHTML=LV.map(([k,n])=>`<button class="${k==lv?'on':''}" onclick="setLv('${k}')">${n}</button>`).join('');
@@ -279,10 +279,10 @@ function addSubject(){const g=lv;
   const L=SUBJ[g]??=cp(OFF[g]||[]);if(L.some(x=>x[0]==v))return;L.push([v,mx]);$('#newSubj').value='';$('#newMax').value='';saveLocal();render();pushSubjectOrderToSupabase();}
 function rmSubject(k){const g=lv,L=SUBJ[g]??=cp(OFF[g]||[]);if(!confirm('លុបមុខវិជ្ជា "'+L[k][0]+'" ចេញពី '+LV.find(x=>x[0]==g)[1]+'?'))return;L.splice(k,1);saveLocal();render();pushSubjectOrderToSupabase();}
 
-function renderAt(){const C=inCls(),d=$('#atDay').value,c={P:0,L:0,X:0,N:0};
+function renderAt(){const C=inCls(),d=$('#atDay').value,c={P:0,E:0,L:0,X:0,N:0};
   C.forEach(s=>c[(AT[s.id]||{})[d]||'N']++);
-  $('#atStats').innerHTML=`<span class="chip">មក ${c.P}</span><span class="chip">យឺត ${c.L}</span><span class="chip">អវត្តមាន ${c.X}</span><span class="chip">មិនទាន់កត់ត្រា ${c.N}</span>`;
-  $('#atBody').innerHTML=C.length?C.map((s,i)=>{const a=attMonth(s.id),v=(AT[s.id]||{})[d];return`<tr><td>${i+1}</td><td><div class="who"><i class="av ${s.sex=='ស្រី'?'f':'m'}">${esc([...s.name.trim()][0]||'?')}</i>${esc(s.name)}</div></td><td><span class="seg">${Object.keys(NAME).map(k=>`<button class="${k} ${v==k?'on':''}" onclick="setAt(${s.id},'${k}')">${NAME[k]}</button>`).join('')}</span></td><td>មក ${a.P} · យឺត ${a.L} · ខ្វះ ${a.X}</td></tr>`}).join(''):'<tr><td colspan="4" class="empty">មិនមានសិស្សក្នុងថ្នាក់នេះ</td></tr>'}
+  $('#atStats').innerHTML=`<span class="chip">មក ${c.P}</span><span class="chip">មានច្បាប់ ${c.E}</span><span class="chip">យឺត ${c.L}</span><span class="chip">អត់ច្បាប់ ${c.X}</span><span class="chip">មិនទាន់កត់ត្រា ${c.N}</span>`;
+  $('#atBody').innerHTML=C.length?C.map((s,i)=>{const a=attMonth(s.id),v=(AT[s.id]||{})[d];return`<tr><td>${i+1}</td><td><div class="who"><i class="av ${s.sex=='ស្រី'?'f':'m'}">${esc([...s.name.trim()][0]||'?')}</i>${esc(s.name)}</div></td><td><span class="seg">${Object.keys(NAME).map(k=>`<button class="${k} ${v==k?'on':''}" onclick="setAt(${s.id},'${k}')">${NAME[k]}</button>`).join('')}</span></td><td>មក ${a.P} · ច្បាប់ ${a.E} · យឺត ${a.L} · អត់ច្បាប់ ${a.X}</td></tr>`}).join(''):'<tr><td colspan="4" class="empty">មិនមានសិស្សក្នុងថ្នាក់នេះ</td></tr>'}
 function setAt(id,v){const d=$('#atDay').value;if(!d)return;const o=AT[id]??={};if(o[d]==v)delete o[d];else o[d]=v;save('attendance', id);renderAt();renderRest()}
 function allPresent(){const d=$('#atDay').value;if(!d)return;inCls().forEach(s=>{ (AT[s.id]??={})[d]='P'; save('attendance', s.id); });renderAt();renderRest()}
 
@@ -316,10 +316,10 @@ function renderDash(C){
   $('#dClass').innerHTML=rows.length?rows.map(([c,a])=>bar(c,a,f1(a)+'%',a>=50?'#3B82D6':'#D64545')).join(''):none;
   const T=C.filter(s=>val(s)!=null).sort((a,b)=>val(b)-val(a)).slice(0,5);
   $('#dTop').innerHTML=T.length?'<ol class="top5">'+T.map(s=>`<li><span><b>${esc(s.name)}</b><small>ថ្នាក់ ${s.cls}</small></span><em>${f1(val(s))}%</em></li>`).join('')+'</ol>':none;
-  const d=$('#atDay').value,c={P:0,L:0,X:0,N:0};C.forEach(s=>c[(AT[s.id]||{})[d]||'N']++);
-  const n=C.length||1,AC={P:'#1F9D6B',L:'#D9901A',X:'#D64545',N:'#E6E8F0'},LB={P:'មក',L:'យឺត',X:'អវត្តមាន',N:'មិនទាន់កត់ត្រា'};
+  const d=$('#atDay').value,c={P:0,E:0,L:0,X:0,N:0};C.forEach(s=>c[(AT[s.id]||{})[d]||'N']++);
+  const n=C.length||1,AC={P:'#1F9D6B',E:'#3B82D6',L:'#D9901A',X:'#D64545',N:'#E6E8F0'},LB={P:'មក',E:'មានច្បាប់',L:'យឺត',X:'អត់ច្បាប់',N:'មិនទាន់កត់ត្រា'};
   let acc=0;const stops=Object.keys(AC).map(k=>{const a0=acc;acc+=c[k]/n*100;return `${AC[k]} ${a0}% ${acc}%`}).join(',');
-  const marked=c.P+c.L+c.X,rate=marked?Math.round((c.P+c.L)/marked*100)+'%':'-';
+  const marked=c.P+c.L+c.X+c.E,rate=marked?Math.round((c.P+c.L)/marked*100)+'%':'-';
   $('#dAtt').innerHTML=`<p class="hint">ថ្ងៃទី ${esc(d)}</p><div class="donutw"><div class="donut" style="background:conic-gradient(${stops})"><div><b>${rate}</b><small>មកសិក្សា</small></div></div><div class="legend">${Object.keys(AC).map(k=>`<div><i style="background:${AC[k]}"></i>${LB[k]}<b>${c[k]}</b></div>`).join('')}</div></div>`}
 
 const avgOf=a=>a.reduce((x,y)=>x+y,0)/a.length;
@@ -376,7 +376,7 @@ function cardRank(s,T){const me=cardRes(s,T);if(!me.n)return null;
   return 1+S.filter(x=>x.cls==s.cls).filter(x=>{const r=cardRes(x,T);return r.n&&r.pct>me.pct}).length}
 function attPer(id,T){
   const M=T=='month'?[mo()]:T=='s1'?semMonths(1):T=='s2'?semMonths(2):[...semMonths(1),...semMonths(2)];
-  const c={X:0,L:0};Object.entries(AT[id]||{}).forEach(([d,v])=>{if(M.includes(d.slice(5,7))&&c[v]!=null)c[v]++});return c}
+  const c={X:0,L:0,E:0};Object.entries(AT[id]||{}).forEach(([d,v])=>{if(M.includes(d.slice(5,7))&&c[v]!=null)c[v]++});return c}
 function cardHtml(s,T){
   const r=cardRes(s,T),n=S.filter(x=>x.cls==s.cls).length,rk=cardRank(s,T),a=attPer(s.id,T);
   const nm={month:'ប្រចាំខែ'+MN[+mo()-1],s1:'ប្រចាំឆមាសទី១',s2:'ប្រចាំឆមាសទី២',year:'ប្រចាំឆ្នាំ'}[T];
@@ -389,8 +389,8 @@ function cardHtml(s,T){
 <div class="rc-info"><span>សិស្សឈ្មោះ៖ <b>${esc(s.name)}</b></span><span>ភេទ <b>${s.sex}</b></span><span>ថ្នាក់ទី <b>${kh(s.cls)}</b></span><span>សិស្សសរុប <b>${kh(n)}</b> នាក់</span></div>
 <table class="score-table rc-table"><colgroup><col style="width:7%"><col style="width:27%"><col style="width:13%"><col style="width:13%">${GRADES.map(()=>'<col style="width:6.7%">').join('')}</colgroup><thead><tr><th rowspan="2">ល.រ</th><th rowspan="2">មុខវិជ្ជា</th><th colspan="2">ពិន្ទុតាមមុខវិជ្ជា</th><th colspan="6">និទ្ទេសតាមមុខវិជ្ជា</th></tr>
 <tr><th>ពិន្ទុអតិបរមា</th><th>ពិន្ទុទទួលបាន</th>${GRADES.map(([k])=>`<th class="h${k}">${k}</th>`).join('')}</tr></thead><tbody>${body}
-<tr><td colspan="2" class="lb">ពិន្ទុសរុប</td><td class="mxs">${r.n?f1(r.m):''}</td><td class="got">${r.n?f1(r.t):''}</td><td colspan="2" rowspan="2">វត្តមាន</td><td colspan="2">អវត្តមាន</td><td>${a.X}</td><td>ដង</td></tr>
-<tr><td colspan="2" class="lb">មធ្យមភាគ</td><td class="mxs">${r.n?r.mavg.toFixed(2):''}</td><td class="got">${r.n?r.avg.toFixed(2):''}</td><td colspan="2">យឺត</td><td>${a.L}</td><td>ដង</td></tr>
+<tr><td colspan="2" class="lb">ពិន្ទុសរុប</td><td class="mxs">${r.n?f1(r.m):''}</td><td class="got">${r.n?f1(r.t):''}</td><td colspan="2" rowspan="2">អវត្តមាន</td><td colspan="2">មានច្បាប់</td><td>${a.E}</td><td>ដង</td></tr>
+<tr><td colspan="2" class="lb">មធ្យមភាគ</td><td class="mxs">${r.n?r.mavg.toFixed(2):''}</td><td class="got">${r.n?r.avg.toFixed(2):''}</td><td colspan="2">អត់ច្បាប់</td><td>${a.X}</td><td>ដង</td></tr>
 <tr><td colspan="2" class="lb">ចំណាត់ថ្នាក់</td><td colspan="2" class="got"><b>${rk??''}</b></td><td colspan="2" class="lb">និទ្ទេសរួម</td><td colspan="4" class="got">${r.n?`<b>${grade(r.pct)}</b> (${f1(r.pct)}%)`:''}</td></tr></tbody></table>
 <div class="rc-foot"><div class="signature-block" contenteditable="true">បានឃើញ និងឯកភាព<br>${sign}<br><b>នាយកវិទ្យាល័យ</b></div><div class="signature-block" contenteditable="true">${sign}<br><b>គ្រូទទួលបន្ទុកថ្នាក់</b><div class="name-line">ឈ្មោះគ្រូ</div></div></div>
 <div class="rc-note">មតិមាតាបិតា ឬ អាណាព្យាបាល៖<i></i><i></i><i></i></div></div>`}
@@ -420,10 +420,10 @@ function renderBook(){
   const head=`<thead><tr><th rowspan="2">ល.រ</th><th rowspan="2">គោត្តនាម-នាម</th><th rowspan="2">ភេទ</th>`
     +L.map(([j])=>`<th rowspan="2" class="v"><span>${esc(j)}</span></th><th rowspan="2" class="v"><span>និទ្ទេស</span></th>`).join('')
     +`<th rowspan="2" class="v"><span>ពិន្ទុសរុប</span></th><th rowspan="2" class="v"><span>មធ្យមភាគ</span></th><th rowspan="2" class="v"><span>ចំណាត់ថ្នាក់</span></th><th rowspan="2" class="v"><span>និទ្ទេស</span></th><th colspan="2">អវត្តមាន</th></tr>`
-    +`<tr><th>ខ្វះ</th><th>យឺត</th></tr></thead>`;
+    +`<tr><th>P</th><th>A</th></tr></thead>`;
   const body='<tbody>'+rows.map((r,i)=>`<tr><td>${i+1}</td><td class="nm">${esc(r.s.name)}</td><td>${r.s.sex}</td>`
     +L.map(([j,mx])=>{const v=r.o[j];return typeof v=='number'?`<td>${v}</td><td>${badge(grade(v/mx*100))}</td>`:'<td></td><td></td>'}).join('')
-    +`<td><b>${r.p?f1(r.p.t):''}</b></td><td>${r.avg==null?'':r.avg.toFixed(2)}</td><td>${r.rank??''}</td><td>${r.pct==null?'':badge(grade(r.pct))}</td><td>${r.a.X}</td><td>${r.a.L}</td></tr>`).join('')+'</tbody>';
+    +`<td><b>${r.p?f1(r.p.t):''}</b></td><td>${r.avg==null?'':r.avg.toFixed(2)}</td><td>${r.rank??''}</td><td>${r.pct==null?'':badge(grade(r.pct))}</td><td>${r.a.E}</td><td>${r.a.X}</td></tr>`).join('')+'</tbody>';
   $('#bkTable').innerHTML=head+body;
 
   const fem=r=>r.s.sex=='ស្រី';
@@ -627,3 +627,30 @@ function renderHon(){
   const ord=S.filter(s=>s.cls==c).map(s=>({s,r:periodRes(s,T)})).filter(x=>x.r).sort((a,b)=>b.r.pct-a.r.pct).slice(0,5);
   const cell=(x,i)=>x?`<div class="hn"><div class="hr">${kh(i+1)}</div><div class="hfr"><svg viewBox="0 0 300 70" preserveAspectRatio="none" aria-hidden="true">${HON_ORN}</svg><b>${esc(x.s.name)}</b></div></div>`:'';
   $('#honBody').innerHTML=ord.length?`<div class="hrow">${cell(ord[0],0)}</div><div class="hrow">${cell(ord[1],1)}${cell(ord[2],2)}</div><div class="hrow">${cell(ord[3],3)}${cell(ord[4],4)}</div>`:'<p class="empty">មិនទាន់មានពិន្ទុសម្រាប់ជ្រើសសិស្សពូកែ</p>'}
+
+
+// ===== បញ្ជីអវត្តមានប្រចាំខែ (ទម្រង់តាមឯកសារ Excel) =====
+const HOL=new Set(["2026-09-06", "2026-09-13", "2026-09-20", "2026-09-24", "2026-09-27", "2026-10-04", "2026-10-10", "2026-10-11", "2026-10-12", "2026-10-15", "2026-10-18", "2026-10-25", "2026-10-29", "2026-11-01", "2026-11-08", "2026-11-09", "2026-11-15", "2026-11-22", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-29", "2026-12-06", "2026-12-13", "2026-12-20", "2026-12-27", "2026-12-29", "2027-01-01", "2027-01-03", "2027-01-07", "2027-01-10", "2027-01-17", "2027-01-24", "2027-01-31", "2027-02-07", "2027-02-14", "2027-02-21", "2027-02-28", "2027-03-07", "2027-03-08", "2027-03-14", "2027-03-21", "2027-03-28", "2027-04-04", "2027-04-11", "2027-04-14", "2027-04-15", "2027-04-16", "2027-04-18", "2027-04-25", "2027-05-01", "2027-05-02", "2027-05-09", "2027-05-14", "2027-05-16", "2027-05-20", "2027-05-23", "2027-05-24", "2027-05-30", "2027-06-06", "2027-06-13", "2027-06-18", "2027-06-20", "2027-06-27", "2027-07-04", "2027-07-11", "2027-07-18", "2027-07-25", "2027-08-01", "2027-08-08", "2027-08-15", "2027-08-22", "2027-08-29"]);
+const WK=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function renderAbs(){
+  const c=cls(),ok=c!='ALL';
+  $('#absEmpty').hidden=ok;$('#absPaper').hidden=!ok;
+  if(!ok)return;
+  const m=+mo(),y=m>=9?2026:2027,dim=new Date(y,m,0).getDate(),mm=String(m).padStart(2,'0');
+  const ds=n=>`${y}-${mm}-${String(n).padStart(2,'0')}`;
+  const isHol=n=>n<=dim&&(new Date(y,m-1,n).getDay()==0||HOL.has(ds(n)));
+  const D=[...Array(31)].map((_,i)=>i+1);
+  let hol=0;D.forEach(n=>{if(isHol(n))hol++});
+  const C=S.filter(s=>s.cls==c),fem=C.filter(s=>s.sex=='ស្រី').length;
+  $('#absTitle').innerHTML=`បញ្ជីអវត្តមានប្រចាំខែ <span class="ab-m">${MN[m-1]}</span> ថ្នាក់ទី ${kh(c)}`;
+  $('#absInfo').innerHTML=`<span>ខែ <b>${m}</b></span><span>ឆ្នាំ <b>${y}</b></span><span>ថ្ងៃឈប់ <b>${hol}</b></span><span>ថ្ងៃរៀន <b>${dim-hol}</b></span>`;
+  const h1=`<tr><th rowspan="3" class="a1">ល.រ</th><th rowspan="3" class="a2">ឈ្មោះ</th><th rowspan="3" class="a3">ភេទ</th>${D.map(n=>`<th class="sm">${isHol(n)?'S':''}</th>`).join('')}</tr>`;
+  const h2=`<tr>${D.map(n=>n>dim?'<th></th>':`<th class="dn${isHol(n)?' hol':''}">${String(n).padStart(2,'0')}</th>`).join('')}</tr>`;
+  const h3=`<tr>${D.map(n=>n>dim?'<th></th>':`<th class="dw${isHol(n)?' hol':''}">${WK[new Date(y,m-1,n).getDay()]}</th>`).join('')}</tr>`;
+  $('#absHead').innerHTML=h1+h2+h3;
+  const MK={E:['P','e'],X:['A','x'],L:['L','l']};
+  $('#absBody').innerHTML=C.map((s,i)=>`<tr><td class="a1">${i+1}</td><td class="a2">${esc(s.name)}</td><td class="a3">${s.sex}</td>${D.map(n=>{
+    if(n>dim)return'<td class="nn">N</td>';
+    const v=(AT[s.id]||{})[ds(n)],k=MK[v];
+    return`<td class="${isHol(n)?'hol':''}${k?' mk-'+k[1]:''}">${k?k[0]:''}</td>`}).join('')}</tr>`).join('')||`<tr><td colspan="34" class="empty">មិនមានសិស្សក្នុងថ្នាក់នេះ</td></tr>`;
+  $('#absFoot').innerHTML=`<div class="ab-note">សម្គាល់៖ មានច្បាប់ <b>P</b> · គ្មានច្បាប់ <b>A</b> · យឺត <b>L</b> · <b>S</b> ថ្ងៃឈប់សម្រាក · <b>N</b> ថ្ងៃលើសក្នុងខែ</div><div class="ab-cnt">សិស្សសរុបចំនួន <b class="pk">${C.length}</b> នាក់ ស្រី <b class="pk">${fem}</b> នាក់</div>`}

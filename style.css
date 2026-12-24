@@ -1253,7 +1253,7 @@ body.syncing #topbar{opacity:1;animation:slide 1.1s linear infinite}
 
 /* ===== ប័ណ្ណសរសើរ ===== */
 .cert-wrap{margin:0 auto 22px;max-width:1123px;page:cert}
-.cert{container-type:inline-size;position:relative;width:100%;aspect-ratio:297/210;background:#fff url(assets/cert-border.png) center/100% 100% no-repeat;box-shadow:var(--shadow);border-radius:6px;overflow:hidden;color:#1B2A5C;font-family:'Noto Sans Khmer',serif}
+.cert{container-type:inline-size;position:relative;width:100%;aspect-ratio:297/210;background:#fff url(cert-border.png) center/100% 100% no-repeat;box-shadow:var(--shadow);border-radius:6px;overflow:hidden;color:#1B2A5C;font-family:'Noto Sans Khmer',serif}
 .cert>*{position:absolute}
 .c-wm{left:50%;top:50%;width:38cqw;transform:translate(-50%,-48%);opacity:.07;pointer-events:none}
 .c-em{left:50%;top:2.2cqw;width:7.2cqw;transform:translateX(-50%)}

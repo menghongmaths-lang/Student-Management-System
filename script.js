@@ -33,6 +33,7 @@ for(const k in OFF)SUBJ[k]=cp(OFF[k]);
 
 // ===== 3. SUPABASE SYNC FUNCTIONS =====
 async function syncFromSupabase() {
+  document.body.classList.add('syncing');
   try {
     const { data: dbStudents, error: errS } = await _supabase.from('students').select('*').order('id', { ascending: true });
     if (!errS && dbStudents && dbStudents.length > 0) {
@@ -59,7 +60,7 @@ async function syncFromSupabase() {
     render();
   } catch (e) {
     console.warn('Supabase Offline / Error, falling back to LocalStorage', e);
-  }
+  } finally {document.body.classList.remove('syncing')}
 }
 
 // ===== 4. LOCALSTORAGE BACKUP =====
@@ -484,6 +485,20 @@ function exportToExcel(){const C=inCls(),R=ranks(C),g=G();
 function resetSubj(){const g=lv;if(!confirm('ស្ដារមុខវិជ្ជា និងពិន្ទុអតិបរមាតាមរបបផ្លូវការ?'))return;SUBJ[g]=cp(OFF[g]);saveLocal();render();pushSubjectOrderToSupabase();}
 
 // ===== 8. INITIALIZATION =====
+// មិនសរសេរ HTML ដដែលម្ដងទៀត (ដើម្បីកុំឱ្យចលនាលោតឡើងវិញដោយឥតប្រយោជន៍)
+['dGrades','dClass','dTop','dAtt','hero','stats'].forEach(id=>{
+  const el=document.getElementById(id),d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');
+  Object.defineProperty(el,'innerHTML',{get(){return d.get.call(el)},set(v){if(el._h===v)return;el._h=v;d.set.call(el,v);if(id==='stats')countUp()},configurable:true})});
+const _sv=[];
+function countUp(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.querySelectorAll('#stats .stat b').forEach((el,i)=>{
+    const t=el.textContent.trim(),m=t.match(/^(\d+(?:\.\d+)?)(%?)$/);
+    if(_sv[i]===t||!m){_sv[i]=t;return}
+    _sv[i]=t;const end=+m[1],dec=(m[1].split('.')[1]||'').length,suf=m[2],t0=performance.now();
+    const step=n=>{const p=Math.min(1,(n-t0)/800),e=1-Math.pow(1-p,3);
+      if(p<1){el.textContent=(end*e).toFixed(dec)+suf;requestAnimationFrame(step)}else el.textContent=t};
+    requestAnimationFrame(step)})}
 renderSem();
 switchRole('teacher');
 showTab('pDash');
@@ -574,7 +589,7 @@ $('#loginForm').addEventListener('submit',async e=>{
   e.preventDefault();const b=$('#lgBtn'),er=$('#lgErr');er.textContent='';b.disabled=true;
   const {error}=await _supabase.auth.signInWithPassword({email:$('#lgEmail').value.trim(),password:$('#lgPass').value});
   b.disabled=false;
-  if(error){er.textContent='អ៊ីមែល ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ';return}
+  if(error){er.textContent='អ៊ីមែល ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ';const lc=$('#loginForm');lc.classList.remove('shake');void lc.offsetWidth;lc.classList.add('shake');return}
   $('#lgPass').value='';startApp()});
 async function logout(){
   await _supabase.auth.signOut();

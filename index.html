@@ -6,7 +6,7 @@
 <title>ប្រព័ន្ធគ្រប់គ្រងសិស្ស</title>
 <meta name="theme-color" content="#3156D3">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;500;700&family=Moul&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=17">
+<link rel="stylesheet" href="style.css?v=18">
 <!-- Supabase JS Client CDN -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -36,6 +36,7 @@
     <button data-t="pPeriod" data-title="លទ្ធផលឆមាស/ឆ្នាំ"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>លទ្ធផលឆមាស/ឆ្នាំ</span></button>
     <button data-t="pCard" data-title="ប័ណ្ណពិន្ទុសិស្ស"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.5-1.5 1.8-2 3-2s2.5.5 3 2M15 10h3M15 14h3"/></svg><span>ប័ណ្ណពិន្ទុសិស្ស</span></button>
     <button data-t="pHon" data-title="តារាងកិត្តិយស"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="M8.5 14l-1.5 7 5-3 5 3-1.5-7"/></svg><span>តារាងកិត្តិយស</span></button>
+    <button data-t="pAbs" data-title="បញ្ជីអវត្តមាន"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17M9.5 13.5l5 5M14.5 13.5l-5 5"/></svg><span>បញ្ជីអវត្តមាន</span></button>
   </nav>
   <div class="sfilter">
     <h4>តម្រង</h4>
@@ -222,6 +223,22 @@
       </div>
     </div>
 
+    <div id="pAbs" hidden>
+      <div class="off-tools">
+        <div><h2>បញ្ជីអវត្តមានប្រចាំខែ</h2><p>ជ្រើសថ្នាក់ និងខែនៅរបារតម្រង។ កត់ត្រាវត្តមានក្នុងផ្ទាំង "វត្តមាន" (មានច្បាប់ = P, អត់ច្បាប់ = A)។ ពេលបោះពុម្ពសូមជ្រើស Landscape។</p></div>
+        <button class="btn" onclick="window.print()">បោះពុម្ព / រក្សាទុកជា PDF</button>
+      </div>
+      <p id="absEmpty" class="empty" hidden>សូមជ្រើសថ្នាក់មួយនៅប្រអប់ "ថ្នាក់" (មិនមែន "ថ្នាក់ទាំងអស់")</p>
+      <div class="paper-page book-page abs-page" id="absPaper">
+        <div class="abs-top"><div class="abs-school">វិទ្យាល័យសាន់នីវូសំរោងធំ</div><div class="abs-title" id="absTitle"></div><div class="abs-info" id="absInfo"></div></div>
+        <div class="tw"><table class="score-table abs-table"><thead id="absHead"></thead><tbody id="absBody"></tbody></table></div>
+        <div class="abs-bottom">
+          <div id="absFoot"></div>
+          <div class="signature-block" contenteditable="true">ថ្ងៃទី.......ខែ.......ឆ្នាំ........<br><b>អ្នកស្រង់អវត្តមាន</b><div class="name-line">អាន ម៉េងហុង</div></div>
+        </div>
+      </div>
+    </div>
+
     <div id="pCard" hidden>
       <div class="off-tools">
         <div><h2>ប័ណ្ណលទ្ធផលសិក្សារបស់សិស្ស</h2><p>ជ្រើសថ្នាក់នៅរបារខាងឆ្វេង រួចជ្រើសសិស្ស ឬ "ទាំងថ្នាក់" ដើម្បីបោះពុម្ពម្នាក់ម្ខាងក្រដាសមួយសន្លឹក។ ប្រចាំខែប្រើខែនៅរបារខាងឆ្វេង។</p></div>
@@ -247,6 +264,6 @@
   </div>
 </main>
 </div>
-<script src="script.js?v=17"></script>
+<script src="script.js?v=18"></script>
 </body>
 </html>

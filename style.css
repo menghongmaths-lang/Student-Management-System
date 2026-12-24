@@ -1217,3 +1217,36 @@ body.syncing #topbar{opacity:1;animation:slide 1.1s linear infinite}
 .pm .pl{color:var(--bl);text-align:center;padding:2px 10px;white-space:nowrap}
 .pm td{font-size:12px;font-weight:700}
 .pm .mxt2{color:var(--pk);font-weight:500;font-size:12px;font-family:Moul,serif}
+
+/* ===== ស្ថានភាព មានច្បាប់ ===== */
+.seg button.on.E{background:#3B82D6;color:#fff}
+.seg button{padding:4px 11px}
+
+/* ===== បញ្ជីអវត្តមាន តាមទម្រង់ Excel ===== */
+.abs-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:6px;flex-wrap:wrap}
+.abs-school{font-family:Moul,serif;font-size:12px;color:var(--bl)}
+.abs-title{font-family:Moul,serif;font-size:14px;color:var(--bl);text-align:center;flex:1}
+.abs-title .ab-m{color:var(--pk)}
+.abs-info{display:flex;gap:6px;font-size:12px;color:var(--bl)}
+.abs-info span{border:1px solid var(--bd);padding:1px 10px;white-space:nowrap}
+.abs-info b{color:var(--pk);margin-left:6px}
+.abs-table{table-layout:fixed;font-size:9px}
+.abs-table th,.abs-table td{padding:0;height:19px;line-height:1.1;font-size:9px;text-align:center}
+.abs-table .a1{width:22px;color:var(--rd)}
+.abs-table th.a1,.abs-table th.a2,.abs-table th.a3{color:var(--rd)}
+.abs-table .a2{width:104px;text-align:left;padding-left:4px;color:var(--bl);white-space:nowrap;overflow:hidden}
+.abs-table .a3{width:26px;color:var(--bl)}
+.abs-table th.sm{height:19px;color:var(--bl);background:#fff}
+.abs-table th.dn{color:var(--bl)}
+.abs-table th.dw{color:var(--bl);font-weight:400;font-size:8px}
+.abs-table .hol,.abs-table th.hol{background:#FFD3EA!important}
+.abs-table th.dn.hol{color:var(--pk)}
+.abs-table td.nn{color:#999;font-size:8px}
+.abs-table td.mk-e{color:var(--bl);font-weight:700}
+.abs-table td.mk-x{color:var(--rd);font-weight:700}
+.abs-table td.mk-l{color:var(--or);font-weight:700}
+.abs-bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-top:8px}
+.ab-note,.ab-cnt{font-size:11.5px;color:var(--bl);line-height:1.9}
+.ab-note b{color:var(--rd)}
+.ab-cnt .pk{color:var(--pk);margin:0 4px}
+@media print{.abs-table th,.abs-table td{height:16px}.abs-page .signature-block .name-line{margin-top:22px}}

@@ -1318,3 +1318,6 @@ body.syncing #topbar{opacity:1;animation:slide 1.1s linear infinite}
   .num-signs .name-line{margin-top:14px}
   .num-signs .signature-block{line-height:1.5;font-size:10.5px}
 }
+.num-foot{flex-direction:column;align-items:stretch;gap:6px}
+.num-signs{width:100%;justify-content:space-between;gap:0}
+.num-signs .signature-block{min-width:240px}

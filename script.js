@@ -700,7 +700,7 @@ function numPage(c,T){
   L.forEach(([j,mx])=>{
     ['ស្រី','ប្រុស'].forEach((sx,k)=>{
       const cnt=Array(16).fill(0);let tot=0,pass=0;
-      C.filter(s=>s.sex==sx).forEach(s=>{const v=perSc(s,T,j);if(v==null)return;cnt[binOf(v)]++;tot++;if(v>=mx/2)pass++});
+      C.filter(s=>s.sex==sx).forEach(s=>{const v=+perSc(s,T,j)||0;cnt[binOf(v)]++;tot++;if(v>=mx/2)pass++});
       body+=`<tr>${k?'':`<td rowspan="2" class="nsub">${esc(j)}<small>(${mx})</small></td>`}<td class="nsx">${sx}</td>${cnt.map(n=>`<td class="${n?'nz':'n0'}">${n}</td>`).join('')}<td class="ntot">${tot}</td><td class="npass">${pass}</td>${''}</tr>`})});
   const head=`<thead><tr><th rowspan="2" class="nh1">មុខវិជ្ជា</th><th colspan="17">${per}</th><th rowspan="2" class="nt">សរុប</th><th rowspan="2" class="nt">សរុប<br>សិស្សជាប់</th><th rowspan="${nRows+2}" class="nv"><span>ចំនួនថ្នាក់រៀន ១</span></th></tr><tr><th>ភេទ</th>${NBINS.map(b=>`<th>${b}</th>`).join('')}</tr></thead>`;
   return`<div class="paper-page book-page num-page">

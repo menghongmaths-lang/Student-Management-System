@@ -708,7 +708,7 @@ function numPage(c,T){
 <div class="doc-title"><h2>ចំនួនសិស្សតាមពិន្ទុ</h2><h3>ថ្នាក់ទី ${kh(c)} ឆ្នាំសិក្សា ២០២៦-២០២៧</h3></div>
 <table class="score-table num-table">${head}<tbody>${body||'<tr><td colspan="20" class="empty">មិនមានមុខវិជ្ជា</td></tr>'}</tbody></table>
 <div class="num-foot"><div class="bk-stat">សិស្សសរុបចំនួន <b class="pk">${C.length}</b> នាក់ ស្រី <b class="pk">${fem}</b> នាក់</div>
-<div class="signature-block num-sign" contenteditable="true">បំពេញនៅថ្ងៃទី......ខែ......ឆ្នាំ........<br>បំពេញដោយ៖ ........................<br><b>ហត្ថលេខា</b></div></div></div>`}
+<div class="num-signs"><div class="signature-block" contenteditable="true">បានឃើញ និងឯកភាព<br>ថ្ងៃទី.......ខែ.......ឆ្នាំ........<br><b>នាយកវិទ្យាល័យ</b></div><div class="signature-block" contenteditable="true">ថ្ងៃទី.......ខែ.......ឆ្នាំ........<br><b>គ្រូទទួលបន្ទុកថ្នាក់</b><div class="name-line">${esc(HR_TEACHER)}</div></div></div></div>`}
 function renderNum(){
   if(typeof curTab=='undefined'||curTab!=='pNum')return;
   const sel=$('#nmClass'),v=sel.value||'ALL',have=CLASSES.filter(c=>S.some(s=>s.cls==c));

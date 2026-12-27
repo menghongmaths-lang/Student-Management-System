@@ -672,7 +672,21 @@ function renderCert(){
     ord.filter(x=>x.rank<=N).forEach(x=>{total++;html+=certHtml(x.s,x.rank,per)})});
   $('#ctInfo').textContent=total?`បានបង្កើតប័ណ្ណសរសើរ ${total} សន្លឹក · ${per} · អាចចុចលើអត្ថបទក្នុងប័ណ្ណដើម្បីកែ (ថ្ងៃខែ លេខ ហត្ថលេខា)`:'';
   $('#ctBox').innerHTML=html||'<p class="empty">មិនទាន់មានពិន្ទុសម្រាប់បង្កើតប័ណ្ណសរសើរ</p>'}
-const HR_TEACHER='អាន ម៉េងហុង'; // ឈ្មោះគ្រូទទួលបន្ទុកថ្នាក់ (កែទីនេះបើចង់ប្តូរ)
+const HR_TEACHER='អាន ម៉េងហុង'; // ឈ្មោះលំនាំដើម បើថ្នាក់ណាមិនទាន់កំណត់
+let HRMAP={};try{HRMAP=JSON.parse(localStorage.getItem('hrMap')||'{}')||{}}catch(e){}
+const hrOf=c=>(HRMAP[c]||'').trim()||HR_TEACHER;
+function editHR(){
+  document.getElementById('hrModal')?.remove();
+  const have=CLASSES.filter(c=>S.some(s=>s.cls==c)),L=have.length?have:CLASSES;
+  const m=document.createElement('div');m.id='hrModal';m.className='hr-modal';
+  m.innerHTML=`<div class="hr-box"><h3>គ្រូទទួលបន្ទុកថ្នាក់</h3><p>វាយឈ្មោះគ្រូនៃថ្នាក់នីមួយៗ។ ទុកទទេ = ប្រើ «${esc(HR_TEACHER)}»។</p><div class="hr-list">${L.map(c=>`<label><span>${esc(c)}</span><input data-c="${esc(c)}" value="${esc(HRMAP[c]||'')}" placeholder="${esc(HR_TEACHER)}"></label>`).join('')}</div><div class="hr-act"><button class="btn" id="hrSave">រក្សាទុក</button><button class="btn ghost" id="hrCancel">បោះបង់</button></div></div>`;
+  document.body.appendChild(m);
+  m.querySelector('#hrCancel').onclick=()=>m.remove();
+  m.onclick=e=>{if(e.target===m)m.remove()};
+  m.querySelector('#hrSave').onclick=()=>{
+    m.querySelectorAll('input').forEach(i=>{const v=i.value.trim();if(v)HRMAP[i.dataset.c]=v;else delete HRMAP[i.dataset.c]});
+    try{localStorage.setItem('hrMap',JSON.stringify(HRMAP))}catch(e){}
+    m.remove();renderCert();renderNum()}}
 function certHtml(s,rank,per){
   const g=s.cls.slice(0,2),k=s.cls.slice(2);
   return`<div class="cert-wrap"><div class="cert" contenteditable="true">
@@ -685,7 +699,7 @@ function certHtml(s,rank,per){
 <div class="c-sub">នាយកសាលាវិទ្យាល័យ សាន់នីវូសំរោងធំ</div>
 <div class="c-body">សូមសរសើរសិស្សឈ្មោះ <b class="c-name">${esc(s.name)}</b> ភេទ <b>${s.sex}</b> រៀនថ្នាក់ទី <b>${kh(g)} (${esc(k)})</b> នៃវិទ្យាល័យ សាន់នីវូសំរោងធំ ដែលទទួលបានលទ្ធផលល្អក្នុងការសិក្សា និងទទួលបានចំណាត់ថ្នាក់លេខ <b class="c-rank">${kh(rank)}</b> ក្នុង${per} ឆ្នាំសិក្សា ២០២៦ - ២០២៧ ។</div>
 <div class="c-sign c-sl"><br><br>បានឃើញ និងឯកភាព<br><b>នាយកសាលា</b><span class="c-nm">&nbsp;</span></div>
-<div class="c-sign c-sr">ថ្ងៃចន្ទ៥កើត ខែមិគសិរ ឆ្នាំមមី អដ្ឋស័ក ពុទ្ធសករាជ ២៥៧០<br>ធ្វើនៅសំរោងធំ ថ្ងៃទី១៤ ខែធ្នូ ឆ្នាំ២០២៦<br><b>គ្រូទទួលបន្ទុកថ្នាក់</b><span class="c-nm">${esc(HR_TEACHER)}</span></div>
+<div class="c-sign c-sr">ថ្ងៃចន្ទ៥កើត ខែមិគសិរ ឆ្នាំមមី អដ្ឋស័ក ពុទ្ធសករាជ ២៥៧០<br>ធ្វើនៅសំរោងធំ ថ្ងៃទី១៤ ខែធ្នូ ឆ្នាំ២០២៦<br><b>គ្រូទទួលបន្ទុកថ្នាក់</b><span class="c-nm">${esc(hrOf(s.cls))}</span></div>
 </div></div>`}
 
 
@@ -708,7 +722,7 @@ function numPage(c,T){
 <div class="doc-title"><h2>ចំនួនសិស្សតាមពិន្ទុ</h2><h3>ថ្នាក់ទី ${kh(c)} ឆ្នាំសិក្សា ២០២៦-២០២៧</h3></div>
 <table class="score-table num-table">${head}<tbody>${body||'<tr><td colspan="20" class="empty">មិនមានមុខវិជ្ជា</td></tr>'}</tbody></table>
 <div class="num-foot"><div class="bk-stat">សិស្សសរុបចំនួន <b class="pk">${C.length}</b> នាក់ ស្រី <b class="pk">${fem}</b> នាក់</div>
-<div class="num-signs"><div class="signature-block" contenteditable="true">បានឃើញ និងឯកភាព<br>ថ្ងៃទី.......ខែ.......ឆ្នាំ........<br><b>នាយកវិទ្យាល័យ</b></div><div class="signature-block" contenteditable="true">ថ្ងៃទី.......ខែ.......ឆ្នាំ........<br><b>គ្រូទទួលបន្ទុកថ្នាក់</b><div class="name-line">${esc(HR_TEACHER)}</div></div></div></div>`}
+<div class="num-signs"><div class="signature-block" contenteditable="true">បានឃើញ និងឯកភាព<br>ថ្ងៃទី.......ខែ.......ឆ្នាំ........<br><b>នាយកវិទ្យាល័យ</b></div><div class="signature-block" contenteditable="true">ថ្ងៃទី.......ខែ.......ឆ្នាំ........<br><b>គ្រូទទួលបន្ទុកថ្នាក់</b><div class="name-line">${esc(hrOf(c))}</div></div></div></div>`}
 function renderNum(){
   if(typeof curTab=='undefined'||curTab!=='pNum')return;
   const sel=$('#nmClass'),v=sel.value||'ALL',have=CLASSES.filter(c=>S.some(s=>s.cls==c));

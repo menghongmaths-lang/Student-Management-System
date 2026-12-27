@@ -1282,3 +1282,30 @@ body.syncing #topbar{opacity:1;animation:slide 1.1s linear infinite}
 .c-sl{left:15cqw}
 .c-sr{right:13cqw}
 .c-nm{display:block;margin-top:3cqw;font-family:Moul,serif;font-size:1.5cqw;line-height:1.6;color:#1B2A5C;font-weight:400}
+
+/* ===== ចំនួនសិស្សតាមពិន្ទុ ===== */
+.num-page{margin-bottom:18px}
+.num-table{table-layout:fixed;font-size:11px}
+.num-table th,.num-table td{padding:0 2px;height:19px;text-align:center;line-height:1.2}
+.num-table thead th{font-weight:500;font-size:10.5px}
+.num-table .nh1{width:11%}
+.num-table .nt{width:5.5%;color:var(--pk)}
+.num-table .nv{width:2.4%;padding:0}
+.num-table .nv span{writing-mode:vertical-rl;white-space:nowrap;font-size:10px;color:var(--bl);font-weight:500}
+.num-table td.nsub{color:var(--bl);font-weight:500;line-height:1.3;white-space:normal;padding:2px 3px}
+.num-table td.nsub small{display:block;color:var(--mut);font-size:9px;font-weight:400}
+.num-table td.nsx{color:var(--bl);width:4.6%}
+.num-table td.n0{color:#B5B9C8}
+.num-table td.nz{color:#111;font-weight:700}
+.num-table td.ntot{color:var(--pk);font-weight:700}
+.num-table td.npass{color:var(--rd);font-weight:700}
+.num-table tbody tr:nth-child(4n+1) td,.num-table tbody tr:nth-child(4n+2) td{background:#FBF8FF}
+.num-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-top:10px}
+.num-sign{text-align:right!important;min-width:260px;font-size:11.5px;line-height:1.9}
+@media print{
+  .num-page{margin:0;break-after:page;page-break-after:always}
+  .num-page:last-child{break-after:auto;page-break-after:auto}
+  .num-table th,.num-table td{height:15px}
+  .num-table td.nsub{font-size:10px}
+  .num-page .doc-title{margin-bottom:3px}
+}

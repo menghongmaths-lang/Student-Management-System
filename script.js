@@ -136,7 +136,7 @@ function autoMonth(){
   const order=['11','12','01','02','03','04','05','06','07','08','09','10'];
   const last=order.filter(has).pop();
   if(last)$('#selMonth').value=last}
-function showTab(id){curTab=id;updateHeader();setTimeout(()=>{if(typeof syncTopScroll=='function')syncTopScroll();renderCert()},0);['pCard','pPeriod','pDash','pStu','pSc','pAt','officialSection','pBook','pHon','pAbs','pCert'].forEach(x=>$('#'+x).hidden=x!=id);
+function showTab(id){curTab=id;updateHeader();setTimeout(()=>{if(typeof syncTopScroll=='function')syncTopScroll();renderCert();renderNum()},0);['pCard','pPeriod','pDash','pStu','pSc','pAt','officialSection','pBook','pHon','pAbs','pCert','pNum'].forEach(x=>$('#'+x).hidden=x!=id);
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==id))}
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.t)showTab(b.dataset.t)};
 function render(){autoMonth();updateHeader();renderLv();fillSubj();renderGrid();renderAt();renderRest()}
@@ -154,7 +154,7 @@ function renderRest(){
    +_card('c3','<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/>','អត្រាជាប់ (≥៥០%)',pass,V.length?passN+' / '+V.length+' នាក់':'-')
    +_card('c4','<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/>','វត្តមានថ្ងៃ '+esc(d),ar,mk.length+' / '+C.length+' បានកត់ត្រា');
   $('#studentTableBody').innerHTML=L.length?L.map((s,i)=>{const p=pt(s),a=attMonth(s.id);return`<tr><td>${i+1}</td><td><div class="who"><i class="av ${s.sex=='ស្រី'?'f':'m'}">${esc([...s.name.trim()][0]||'?')}</i><b>${esc(s.name)}</b></div></td><td><span class="sx ${s.sex=='ស្រី'?'f':'m'}">${s.sex}</span></td><td><span class="cl">${s.cls}</span></td><td>${p?`<b>${p.t}</b><small>/${p.m}</small>`:'-'}</td><td>${badge(grade(val(s)))}</td><td>${a.X}${a.L?` <small>(យឺត ${a.L})</small>`:''}</td><td class="act"><button onclick="editStudent(${s.id})">កែ</button><button class="del" onclick="deleteStudent(${s.id})">លុប</button></td></tr>`}).join(''):'<tr><td colspan="8" class="empty">មិនទាន់មានសិស្ស</td></tr>';
-  renderOfficial(C,R);renderBook();renderDash(C);renderPeriod();renderCard();renderHon();renderAbs();renderCert()}
+  renderOfficial(C,R);renderBook();renderDash(C);renderPeriod();renderCard();renderHon();renderAbs();renderCert();renderNum()}
 
 function renderLv(){
   $('#lvTabs').innerHTML=LV.map(([k,n])=>`<button class="${k==lv?'on':''}" onclick="setLv('${k}')">${n}</button>`).join('');
@@ -687,3 +687,32 @@ function certHtml(s,rank,per){
 <div class="c-sign c-sl"><br><br>បានឃើញ និងឯកភាព<br><b>នាយកសាលា</b><span class="c-nm">&nbsp;</span></div>
 <div class="c-sign c-sr">ថ្ងៃចន្ទ៥កើត ខែមិគសិរ ឆ្នាំមមី អដ្ឋស័ក ពុទ្ធសករាជ ២៥៧០<br>ធ្វើនៅសំរោងធំ ថ្ងៃទី១៤ ខែធ្នូ ឆ្នាំ២០២៦<br><b>គ្រូទទួលបន្ទុកថ្នាក់</b><span class="c-nm">${esc(HR_TEACHER)}</span></div>
 </div></div>`}
+
+
+// ===== ចំនួនសិស្សតាមពិន្ទុ (ទម្រង់តារាង QEMIS) =====
+const NBINS=['0','1-10','11-20','21-30','31-40','41-50','51-60','61-70','71-80','81-90','91-100','101-110','111-120','121-130','131-140','141-150'];
+const binOf=v=>v<=0?0:Math.min(15,Math.ceil(v/10));
+function numPage(c,T){
+  const L=subsG(kOf(c)),C=S.filter(s=>s.cls==c),fem=C.filter(s=>s.sex=='ស្រី').length;
+  const per={year:'មធ្យមភាគពិន្ទុ (ពិន្ទុប្រឡងឆមាសទី១ + ពិន្ទុប្រឡងឆមាសទី២) ចែកនឹង ២',s1:'ពិន្ទុប្រឡងឆមាសទី១',s2:'ពិន្ទុប្រឡងឆមាសទី២',month:'ពិន្ទុប្រឡងប្រចាំខែ '+MN[+mo()-1]}[T];
+  const nRows=L.length*2;
+  let body='';
+  L.forEach(([j,mx])=>{
+    ['ស្រី','ប្រុស'].forEach((sx,k)=>{
+      const cnt=Array(16).fill(0);let tot=0,pass=0;
+      C.filter(s=>s.sex==sx).forEach(s=>{const v=perSc(s,T,j);if(v==null)return;cnt[binOf(v)]++;tot++;if(v>=mx/2)pass++});
+      body+=`<tr>${k?'':`<td rowspan="2" class="nsub">${esc(j)}<small>(${mx})</small></td>`}<td class="nsx">${sx}</td>${cnt.map(n=>`<td class="${n?'nz':'n0'}">${n}</td>`).join('')}<td class="ntot">${tot}</td><td class="npass">${pass}</td>${''}</tr>`})});
+  const head=`<thead><tr><th rowspan="2" class="nh1">មុខវិជ្ជា</th><th colspan="17">${per}</th><th rowspan="2" class="nt">សរុប</th><th rowspan="2" class="nt">សរុប<br>សិស្សជាប់</th><th rowspan="${nRows+2}" class="nv"><span>ចំនួនថ្នាក់រៀន ១</span></th></tr><tr><th>ភេទ</th>${NBINS.map(b=>`<th>${b}</th>`).join('')}</tr></thead>`;
+  return`<div class="paper-page book-page num-page">
+<div class="bk-top"><div class="bk-l" contenteditable="true">មន្ទីរអប់រំ យុវជន និង កីឡាខេត្តកណ្ដាល<br>ការិយាល័យអប់រំ យុវជន និង កីឡាស្រុកកៀនស្វាយ<br>វិទ្យាល័យសាន់នីវូសំរោងធំ</div><div class="bk-r">ព្រះរាជាណាចក្រកម្ពុជា<br>ជាតិ សាសនា ព្រះមហាក្សត្រ</div></div>
+<div class="doc-title"><h2>ចំនួនសិស្សតាមពិន្ទុ</h2><h3>ថ្នាក់ទី ${kh(c)} ឆ្នាំសិក្សា ២០២៦-២០២៧</h3></div>
+<table class="score-table num-table">${head}<tbody>${body||'<tr><td colspan="20" class="empty">មិនមានមុខវិជ្ជា</td></tr>'}</tbody></table>
+<div class="num-foot"><div class="bk-stat">សិស្សសរុបចំនួន <b class="pk">${C.length}</b> នាក់ ស្រី <b class="pk">${fem}</b> នាក់</div>
+<div class="signature-block num-sign" contenteditable="true">បំពេញនៅថ្ងៃទី......ខែ......ឆ្នាំ........<br>បំពេញដោយ៖ ........................<br><b>ហត្ថលេខា</b></div></div></div>`}
+function renderNum(){
+  if(typeof curTab=='undefined'||curTab!=='pNum')return;
+  const sel=$('#nmClass'),v=sel.value||'ALL',have=CLASSES.filter(c=>S.some(s=>s.cls==c));
+  sel.innerHTML='<option value="ALL">គ្រប់ថ្នាក់</option>'+have.map(c=>`<option>${c}</option>`).join('');
+  sel.value=have.includes(v)||v=='ALL'?v:'ALL';
+  const T=$('#nmType').value,L=sel.value=='ALL'?have:[sel.value];
+  $('#nmBox').innerHTML=L.length?L.map(c=>numPage(c,T)).join(''):'<p class="empty">មិនទាន់មានសិស្ស</p>'}

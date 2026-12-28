@@ -1545,3 +1545,72 @@ select:focus,input:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(29,
 .lcard .logo{background:linear-gradient(135deg,#F97316,#FBBF24);box-shadow:0 10px 26px rgba(249,115,22,.45)}
 .lcard h1,.lcard h2{color:var(--brand-d)}
 *{scrollbar-color:#9DB9E6 transparent}
+
+/* ================= Theme v5 — មុខងារខាងក្នុង ================= */
+/* ទម្រង់បញ្ចូល */
+.fgrid{background:linear-gradient(135deg,#F3F8FF,#FFF6EE);border:1px solid #D6E3F6;border-radius:14px;padding:14px}
+.fgrid label,.trkgrid label,.inl{font-weight:600;color:var(--brand-d);font-size:13px}
+.fgrid input,.fgrid select{background:#fff;border:1.5px solid #CFE0F7;padding:9px 12px;font-size:15px}
+.fgrid input:hover,.fgrid select:hover{border-color:#9DBBE8}
+.card .btn{border-radius:11px;padding:9px 18px}
+.btn.green{background:linear-gradient(120deg,#0F9F8A,#14B8A6);box-shadow:0 8px 18px rgba(20,184,166,.32)}
+button.btn[onclick*="pushAll"]{background:linear-gradient(120deg,#0C2A5B,#1D6FE0)!important}
+
+/* របារឧបករណ៍ */
+.lhead{padding-bottom:12px;border-bottom:1px dashed #CFE0F7}
+.tools input[type=search],.tools input[type=date],.tools select,.tools input{background:#fff;border:1.5px solid #CFE0F7;border-radius:999px;padding:8px 14px}
+.tools input[type=search]{min-width:200px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%231D6FE0' stroke-width='2' stroke-linecap='round' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") no-repeat 12px center;padding-left:34px}
+.off-tools{background:linear-gradient(135deg,#fff 0%,#EAF3FF 60%,#FFEEDD 130%);border:1px solid #D6E3F6;border-radius:16px;padding:14px 18px;box-shadow:0 8px 22px rgba(12,42,91,.07);border-left:6px solid #F97316}
+.off-tools h2{font-size:18px;margin:0}
+.off-tools h2::before{display:none}
+.off-tools p{margin-top:2px;color:var(--mut)}
+
+/* ម៉ាត់ (chip) វត្តមាន + មុខវិជ្ជា */
+.chips{gap:8px}
+.chip{font-weight:600;padding:5px 14px;border:0;box-shadow:0 2px 6px rgba(12,42,91,.08)}
+#atStats .chip{display:inline-flex;align-items:center;gap:7px;background:#fff}
+#atStats .chip::before{content:"";width:9px;height:9px;border-radius:50%;background:#94A3B8}
+#atStats .chip:nth-child(1){background:#DDF6EE;color:#0B6B4F}#atStats .chip:nth-child(1)::before{background:#10B981}
+#atStats .chip:nth-child(2){background:#DCEBFF;color:#0C3E8F}#atStats .chip:nth-child(2)::before{background:#1D6FE0}
+#atStats .chip:nth-child(3){background:#FFF0CF;color:#8A5A00}#atStats .chip:nth-child(3)::before{background:#F5B301}
+#atStats .chip:nth-child(4){background:#FFE0E0;color:#A12525}#atStats .chip:nth-child(4)::before{background:#EF4444}
+#atStats .chip:nth-child(5){background:#EDF0F6;color:#4F6485}
+#subjChips .chip{background:linear-gradient(135deg,#EAF3FF,#fff);border:1px solid #CFE0F7;color:var(--brand-d)}
+#subjChips .chip b{font-weight:600}
+
+/* ប៊ូតុងជ្រើសវត្តមាន */
+.seg{background:#EAF1FC;border-radius:999px;padding:3px}
+.seg button{border-radius:999px;padding:5px 14px;font-weight:600;color:#4F6485}
+.seg button:hover:not(.on){background:#fff;color:var(--brand-d)}
+.seg button.on.P{background:linear-gradient(120deg,#059669,#10B981)}
+.seg button.on.E{background:linear-gradient(120deg,#1D6FE0,#0EA5E9)}
+.seg button.on.L{background:linear-gradient(120deg,#EA8A00,#F5B301)}
+.seg button.on.X{background:linear-gradient(120deg,#DC2626,#F43F5E)}
+
+/* តារាង */
+.tw{border:1px solid #D6E3F6;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.6)}
+.paper-page .tw,.paper-page.tw{border:0;border-radius:0;box-shadow:none;background:transparent}
+.std-table td{border-bottom:1px solid #E6EEF9}
+.std-table tbody tr{transition:background .15s}
+.std-table th:first-child{border-top-left-radius:13px}.std-table th:last-child{border-top-right-radius:13px}
+.std-table td:first-child{color:#F97316;font-weight:700}
+.sctable th:nth-child(1),.sctable th:nth-child(2){background:#0C3E8F;color:#fff}
+.sctable tbody tr:nth-child(even) td:nth-child(1),.sctable tbody tr:nth-child(even) td:nth-child(2){background:#F3F8FF}
+.sctable tbody tr:hover td:nth-child(1),.sctable tbody tr:hover td:nth-child(2){background:#E3EEFF}
+.sctable td input{border:1.5px solid #D6E3F6;border-radius:9px;text-align:center;font-weight:600;color:var(--brand-d);background:#fff}
+.sctable td input:focus{border-color:#F97316;box-shadow:0 0 0 3px rgba(249,115,22,.22)}
+.sctable td input::placeholder{color:#B6C4DB}
+
+/* ផ្ទាំងរងថ្នាក់ និង ការកំណត់ឆាក់ */
+#lvTabs{background:#EAF1FC;padding:4px;border-radius:999px;display:inline-flex;gap:4px;margin-bottom:12px}
+#lvTabs button{border-radius:999px;font-weight:600}
+.trk{background:linear-gradient(135deg,#EAF3FF,#FFF3E6);border:1px solid #D6E3F6;border-radius:14px}
+.trk summary{color:var(--brand-d);font-weight:700}
+.hint,.sub{color:var(--mut)}
+.empty{padding:28px;text-align:center;color:var(--mut)}
+
+/* របារដូរតួនាទី និង រូបតំណាង */
+.av.m{background:linear-gradient(135deg,#DCEBFF,#BBD6FA);color:#0C3E8F}
+.av.f{background:linear-gradient(135deg,#FFE3D0,#FFC9A6);color:#B4400A}
+.paper-page{background:#fff;border-radius:6px;box-shadow:0 14px 40px rgba(12,42,91,.16)}
+@media print{.off-tools,.paper-page{box-shadow:none;border-radius:0}}

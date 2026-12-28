@@ -1614,3 +1614,24 @@ button.btn[onclick*="pushAll"]{background:linear-gradient(120deg,#0C2A5B,#1D6FE0
 .av.f{background:linear-gradient(135deg,#FFE3D0,#FFC9A6);color:#B4400A}
 .paper-page{background:#fff;border-radius:6px;box-shadow:0 14px 40px rgba(12,42,91,.16)}
 @media print{.off-tools,.paper-page{box-shadow:none;border-radius:0}}
+
+/* ===== កែភាពច្បាស់នៃអក្សរ ===== */
+@media (min-width:901px){
+  .sfilter h4,.sfilter label,.sfilter label>*:not(select){color:#CFE0FA!important}
+  .sfilter h4{font-weight:700;letter-spacing:.3px}
+  .snav button:not(.on){color:#D6E4FB!important}
+  .snav button:hover:not(.on){color:#fff!important;background:rgba(255,255,255,.14)!important}
+  .snav button:not(.on) svg{color:#9CC0F2!important}
+  .brand span{color:#BBD2F4!important}
+  .roles button:not(.on){color:#D6E4FB!important}
+}
+.std-table th small,.sctable th small{color:#CFE2FF!important;font-weight:500;font-size:11.5px}
+.std-table th{color:#fff!important}
+.sctable td:last-child{white-space:nowrap;min-width:190px;font-size:13px;color:var(--ink);font-weight:600}
+.sctable th:last-child{min-width:190px}
+.sctable td,.sctable th{vertical-align:middle}
+.sctable td input.num{width:78px!important}
+.hint,.sub,.off-tools p,.top p{color:#3F5578!important}
+.chip small{color:#4F6485}
+.std-table td{color:var(--ink)}
+.std-table td:nth-child(2){font-weight:600}

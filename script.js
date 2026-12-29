@@ -618,11 +618,16 @@ $('#lgEye').addEventListener('click',()=>{
 
 
 // ===== តារាងកិត្តិយស (សិស្សពូកែទី 1-5) =====
-const HON_ORN=(()=>{let o='';const cx=150,cy=35,rx=138,ry=29;
-  for(let i=0;i<46;i++){const a=i/46*2*Math.PI,x=cx+rx*Math.cos(a),y=cy+ry*Math.sin(a),
-    ang=Math.atan2(ry*Math.cos(a),-rx*Math.sin(a))*180/Math.PI,side=i%2?1:-1;
-    o+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="7.5" ry="2.7" transform="rotate(${(ang+side*30).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="${i%3?'#8DBF7A':'#B6D8A4'}"/>`}
-  return o+`<ellipse cx="150" cy="35" rx="138" ry="29" fill="none" stroke="#6FA55E" stroke-width="1.3"/>`})();
+const HON_ORN=(()=>{let o='';const P=(t,y1)=>{const u=1-t,x=u*u*15+2*u*t*200+t*t*385,y=u*u*50+2*u*t*y1+t*t*50,dx=2*u*(200-15)+2*t*(385-200),dy=2*u*(y1-50)+2*t*(50-y1);return[x,y,Math.atan2(dy,dx)*180/Math.PI]};
+  const C=['#7FB36A','#A5CB91','#B9DBA8','#6FA55E'];
+  [-10,110].forEach(y1=>{const dir=y1<50?-1:1;
+    o+=`<path d="M15 50 Q200 ${y1} 385 50" fill="none" stroke="#8DBF7A" stroke-width="1.1"/><path d="M28 50 Q200 ${y1+(y1<50?9:-9)} 372 50" fill="none" stroke="#B9DBA8" stroke-width=".8"/>`;
+    for(let k=0;k<17;k++){const t=.18+k*.0383,[x,y,a]=P(t,y1),c=1-Math.abs(t-.5)*2,L=7+c*13,W=1+c*1.3;
+      [-1,1].forEach((sd,j)=>{const ang=a+sd*(42+c*16);o+=`<ellipse cx="${(x+Math.cos((ang)*Math.PI/180)*L*.5).toFixed(1)}" cy="${(y+Math.sin(ang*Math.PI/180)*L*.5).toFixed(1)}" rx="${L.toFixed(1)}" ry="${W.toFixed(1)}" transform="rotate(${ang.toFixed(1)} ${(x+Math.cos(ang*Math.PI/180)*L*.5).toFixed(1)} ${(y+Math.sin(ang*Math.PI/180)*L*.5).toFixed(1)})" fill="${C[(k+j)%4]}" opacity="${(.5+c*.4).toFixed(2)}"/>`})}
+    o+=`<path d="M170 ${50+dir*30.5} Q200 ${50+dir*38} 230 ${50+dir*30.5}" fill="none" stroke="#6FA55E" stroke-width="1.4"/><circle cx="200" cy="${50+dir*37}" r="2.4" fill="#6FA55E"/>`});
+  [[10,50,0],[390,50,180]].forEach(([x,y,r])=>{o+=`<ellipse cx="${x+(r?-9:9)}" cy="${y}" rx="11" ry="2.6" fill="#6FA55E" opacity=".85" transform="rotate(${r?5:-5} ${x} ${y})"/>`});
+  return o})();
+const KHD=n=>String(n).replace(/\d/g,d=>'០១២៣៤៥៦៧៨៩'[d]);
 function renderHon(){
   const c=cls(),ok=c!='ALL',T=$('#honType').value;
   $('#honEmpty').hidden=ok;$('#honPaper').hidden=!ok;
@@ -631,9 +636,8 @@ function renderHon(){
   $('#honSub1').textContent=nm+' ថ្នាក់ទី '+kh(c);
   $('#honSub2').textContent='ឆ្នាំសិក្សា 2026-2027';
   const ord=S.filter(s=>s.cls==c).map(s=>({s,r:periodRes(s,T)})).filter(x=>x.r).sort((a,b)=>b.r.pct-a.r.pct).slice(0,5);
-  const CR='<svg class="hcrown" viewBox="0 0 64 40" aria-hidden="true"><path d="M4 34L2 10l16 12L32 4l14 18L62 10l-2 24z" fill="#F5B800" stroke="#B8860B" stroke-width="2" stroke-linejoin="round"/><rect x="4" y="34" width="56" height="5" rx="2" fill="#D49A00"/><circle cx="2" cy="10" r="3" fill="#F5B800"/><circle cx="32" cy="4" r="3.5" fill="#F5B800"/><circle cx="62" cy="10" r="3" fill="#F5B800"/></svg>';
-  const cell=(x,i)=>x?`<div class="hcard h${i+1}">${i==0?CR:''}<div class="hmedal">${kh(i+1)}</div><div class="hname">${esc(x.s.name)}</div><div class="hpct">មធ្យមភាគ ${x.r.pct.toFixed(2)}%</div></div>`:'';
-  $('#honBody').innerHTML=ord.length?`<div class="hboard"><div class="hrow h-r1">${cell(ord[0],0)}</div><div class="hrow h-r2">${cell(ord[1],1)}${cell(ord[2],2)}</div><div class="hrow h-r3">${cell(ord[3],3)}${cell(ord[4],4)}</div></div>`:'<p class="empty">មិនទាន់មានពិន្ទុសម្រាប់ជ្រើសសិស្សពូកែ</p>';}
+  const cell=(x,i)=>x?`<div class="hn"><div class="hr">${KHD(i+1)}</div><div class="hfr"><svg viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true">${HON_ORN}</svg><b>${esc(x.s.name)}</b></div></div>`:'';
+  $('#honBody').innerHTML=ord.length?`<div class="hboard"><div class="hrow h-r1">${cell(ord[0],0)}</div><div class="hrow">${cell(ord[1],1)}${cell(ord[2],2)}</div><div class="hrow">${cell(ord[3],3)}${cell(ord[4],4)}</div></div>`:'<p class="empty">មិនទាន់មានពិន្ទុសម្រាប់ជ្រើសសិស្សពូកែ</p>';}
 
 
 // ===== បញ្ជីអវត្តមានប្រចាំខែ (ទម្រង់តាមឯកសារ Excel) =====

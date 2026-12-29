@@ -1081,10 +1081,12 @@ function imParse(txt){
   const w=Math.max(0,...data.map(d=>d.cells.length),hdr.length-S0-1);
   return{data,hdr:hdr.slice(S0+1),sx:S0,w};
 }
+const IM_ALIAS={'អង់គ្លេស':'ភាសាបរទេស','ភាសាអង់គ្លេស':'ភាសាបរទេស','បរទេស':'ភាសាបរទេស','ផែនដីវិទ្យា':'ផែនដី និងបរិស្ថានវិទ្យា','ផែនដី':'ផែនដី និងបរិស្ថានវិទ្យា','សីលធម៌':'សីលធម៌-ពលរដ្ឋវិជ្ជា','ពលរដ្ឋវិជ្ជា':'សីលធម៌-ពលរដ្ឋវិជ្ជា','សេដ្ធកិច្ច':'សេដ្ឋកិច្ច','សេដ្ឋកិច្ច':'សេដ្ឋកិច្ច','អប់រំកាយ':'អប់រំកាយ កីឡា និងសុខភាព','កីឡា':'អប់រំកាយ កីឡា និងសុខភាព','អក្សរសាស្ត្រ':'អក្សរសាស្ត្រខ្មែរ','អក្សរខ្មែរ':'អក្សរសាស្ត្រខ្មែរ','ខ្មែរ':'អក្សរសាស្ត្រខ្មែរ'};
 function imGuess(h,k,L,hasHdr){
-  const n=nz(h);
+  const n0=nz(h),n=n0.replace(/\(.*\)|\/\d+.*$/g,'');   // ដកផ្នែក (150) ឬ /150 ចេញ
   if(hasHdr){
     if(!n)return '';
+    const al=IM_ALIAS[n];if(al){const t=L.find(x=>nz(x[0])==nz(al));if(t)return t[0]}
     let f=L.find(x=>nz(x[0])==n)||L.find(x=>n.length>=3&&(nz(x[0]).includes(n)||n.includes(nz(x[0]))))||L.find(x=>n.length>=4&&nz(x[0]).slice(0,4)==n.slice(0,4));
     return f?f[0]:''}
   return L[k]?L[k][0]:''}

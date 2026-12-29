@@ -1834,3 +1834,9 @@ input.num:disabled{background:#EEF1F6;color:#9AA5B8;cursor:not-allowed;border-st
 .std-table th small,.sctable th small{display:inline-block;margin-top:3px;padding:1px 9px;border:1.2px solid rgba(255,255,255,.7);border-radius:999px;background:rgba(255,255,255,.12);color:#fff!important;font-weight:600;font-size:11.5px;line-height:1.5;white-space:nowrap}
 
 .hmd2{font-family:Moul,'Kantumruy Pro',serif;font-weight:400;font-size:26px}.t1 .hmd2{font-size:31px}
+/* ផែនការបង្រៀន: ពណ៌និទ្ទេស A-F */
+.plan-table td.pg{font-weight:700}
+.plan-table td.pg.gAc{color:var(--rd)}.plan-table td.pg.gBc{color:var(--pk)}.plan-table td.pg.gCc{color:var(--gr)}
+.plan-table td.pg.gDc{color:var(--bl)}.plan-table td.pg.gEc{color:var(--pu)}.plan-table td.pg.gFc{color:var(--or)}
+.lvc b.gAc{color:var(--rd)}.lvc b.gBc{color:var(--pk)}.lvc b.gCc{color:var(--gr)}
+.lvc b.gDc{color:var(--bl)}.lvc b.gEc{color:var(--pu)}.lvc b.gFc{color:var(--or)}

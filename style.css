@@ -1771,3 +1771,21 @@ input.num:disabled{background:#EEF1F6;color:#9AA5B8;cursor:not-allowed;border-st
 .im-warn{color:#B42318!important;font-weight:600}
 .im-errs{margin:4px 0 10px;padding-left:20px;color:#B42318;font-size:13px}
 .im-prev td{font-size:13px}.im-no td{color:#B42318}
+
+/* ===== តារាងកិត្តិយស v2 (កាតមេដាយ) ===== */
+.hboard{-webkit-print-color-adjust:exact;print-color-adjust:exact;padding:6px 10px 0}
+.hrow{display:flex;justify-content:center;align-items:flex-end;gap:36px;margin:0 0 44px;flex-wrap:wrap}
+.hrow.h-r1{margin-top:34px}
+.hcard{--c:#1F3FBF;position:relative;box-sizing:border-box;width:290px;max-width:100%;padding:36px 14px 16px;text-align:center;background:#fff;border:2.5px solid var(--c);border-radius:18px;box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 5.5px color-mix(in srgb,var(--c) 45%,#fff)}
+.hcard.h1{--c:#D49A00;width:360px;padding-top:44px;background:#FFFBEB}
+.hcard.h2{--c:#7C8799}
+.hcard.h3{--c:#C0702F}
+.hcard.h4{--c:#1F3FBF;width:260px}
+.hcard.h5{--c:#7A2BC0;width:260px}
+.hmedal{position:absolute;top:-28px;left:50%;transform:translateX(-50%);width:54px;height:54px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-family:'NumC','NumQ',sans-serif;font-weight:700;font-size:26px;border:4px solid #fff;box-shadow:0 0 0 2.5px var(--c)}
+.h1 .hmedal{width:62px;height:62px;font-size:30px;top:-31px}
+.hcrown{position:absolute;top:-78px;left:50%;transform:translateX(-50%);width:64px;height:40px}
+.hname{font-family:'NumC','NumQ',Moul,serif;font-size:17px;line-height:1.5;color:#12306B}
+.h1 .hname{font-size:21px;color:#9A6B00}
+.hpct{display:inline-block;margin-top:8px;padding:2px 14px;border-radius:999px;background:color-mix(in srgb,var(--c) 14%,#fff);color:var(--c);font-size:12.5px;font-weight:700;font-family:'NumC','NumQ','Noto Sans Khmer',sans-serif}
+@media print{.hrow{margin-bottom:40px}}

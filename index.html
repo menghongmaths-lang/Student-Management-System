@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&family=Noto+Sans+Khmer:wght@400;500;700&family=Moul&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=39">
+<link rel="stylesheet" href="style.css?v=41">
 <!-- Supabase JS Client CDN -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -32,7 +32,7 @@
     <h2 id="pwTitle">កំណត់ពាក្យសម្ងាត់</h2><p id="pwDesc"></p>
     <label>ពាក្យសម្ងាត់ថ្មី<input type="password" id="pwNew" autocomplete="new-password" required></label>
     <label>វាយម្ដងទៀត<input type="password" id="pwNew2" autocomplete="new-password" required></label>
-    <p class="lhint">យ៉ាងតិច ១០ តួ មានទាំងអក្សរ និងលេខ</p>
+    <p class="lhint">យ៉ាងតិច 10 តួ មានទាំងអក្សរ និងលេខ</p>
     <p id="pwErr" class="lerr" role="alert"></p>
     <button class="btn" id="pwBtn">រក្សាទុក</button>
     <button type="button" class="lforgot" id="pwCancel" hidden>បោះបង់</button>
@@ -79,8 +79,8 @@
       <div class="stats" id="stats"></div>
       <div class="dgrid">
         <div class="card"><h2>ការបែងចែកនិទ្ទេស</h2><p class="sub">ចំនួនសិស្សតាមនិទ្ទេសនីមួយៗ</p><div id="dGrades"></div></div>
-        <div class="card"><h2>មធ្យមភាគតាមថ្នាក់ (%)</h2><p class="sub">ពណ៌ក្រហម = ក្រោម ៥០%</p><div id="dClass"></div></div>
-        <div class="card"><h2>សិស្សពូកែ ៥ នាក់ដំបូង</h2><p class="sub">តាមភាគរយពិន្ទុសរុប</p><div id="dTop"></div></div>
+        <div class="card"><h2>មធ្យមភាគតាមថ្នាក់ (%)</h2><p class="sub">ពណ៌ក្រហម = ក្រោម 50%</p><div id="dClass"></div></div>
+        <div class="card"><h2>សិស្សពូកែ 5 នាក់ដំបូង</h2><p class="sub">តាមភាគរយពិន្ទុសរុប</p><div id="dTop"></div></div>
         <div class="card"><h2>វត្តមាន</h2><p class="sub">តាមថ្ងៃដែលបានជ្រើសក្នុងផ្ទាំងវត្តមាន</p><div id="dAtt"></div></div>
       </div>
     </div>
@@ -133,7 +133,7 @@
       <div class="lhead"><h2>បញ្ចូលពិន្ទុតាមខែ</h2>
         <div class="tools"><label class="inl">ថ្នាក់<select id="scClass" onchange="renderGrid()"></select></label><button class="btn" onclick="openImport()">នាំចូលពី Excel</button></div></div>
       <div class="tabs" id="lvTabs"></div>
-      <details class="trk adm-only"><summary>កំណត់ឆាក់ថ្នាក់ទី ១១ និង ១២ (វិទ្យាសាស្ត្រ / សង្គម)</summary><div class="trkgrid" id="trackBox"></div></details>
+      <details class="trk adm-only"><summary>កំណត់ឆាក់ថ្នាក់ទី 11 និង 12 (វិទ្យាសាស្ត្រ / សង្គម)</summary><div class="trkgrid" id="trackBox"></div></details>
       <div class="lhead adm-only"><div class="chips" id="subjChips"></div>
         <div class="tools"><input id="newSubj" placeholder="មុខវិជ្ជាថ្មី"><input id="newMax" type="number" min="1" placeholder="ពិន្ទុអតិបរមា" style="width:150px"><button class="btn ghost" onclick="addSubject()">បន្ថែមមុខវិជ្ជា</button><button class="btn ghost" onclick="resetSubj()">ស្ដារតាមរបបផ្លូវការ</button></div></div>
       <div class="tw"><table class="std-table sctable"><thead id="scHead"></thead><tbody id="scBody"></tbody></table></div>
@@ -162,7 +162,7 @@
         <div class="footer-section">
           <table class="summary-table" id="sumTable"></table>
           <div class="signature-block">
-            <div>ថ្ងៃទី...........ខែ <span id="offMonth"></span> ឆ្នាំ២០២៦</div>
+            <div>ថ្ងៃទី...........ខែ <span id="offMonth"></span> ឆ្នាំ2026</div>
             <div class="role-title">អ្នកស្រង់ពិន្ទុ</div>
             <div class="name-line">អាន ម៉េងហុង</div>
           </div>
@@ -198,11 +198,11 @@
       <div class="off-tools">
         <div><h2>លទ្ធផលប្រចាំខែ / ឆមាស / ឆ្នាំ</h2><p>ជ្រើសថ្នាក់ (និងខែ ប្រសិនបើជាលទ្ធផលប្រចាំខែ) នៅរបារខាងឆ្វេង។ និទ្ទេស A-F គណនាតាមភាគរយ។</p></div>
         <div class="tools">
-          <select id="perType" onchange="renderPeriod()"><option value="month">ប្រចាំខែ (តាមខែដែលបានជ្រើស)</option><option value="s1">ប្រចាំឆមាសទី១</option><option value="s2">ប្រចាំឆមាសទី២</option><option value="year">ប្រចាំឆ្នាំ</option></select>
+          <select id="perType" onchange="renderPeriod()"><option value="month">ប្រចាំខែ (តាមខែដែលបានជ្រើស)</option><option value="s1">ប្រចាំឆមាសទី1</option><option value="s2">ប្រចាំឆមាសទី2</option><option value="year">ប្រចាំឆ្នាំ</option></select>
           <button class="btn" onclick="window.print()">បោះពុម្ព / រក្សាទុកជា PDF</button>
         </div>
       </div>
-      <details class="trk adm-only"><summary>កំណត់ខែដែលរាប់ក្នុងឆមាសនីមួយៗ</summary><p class="hint" style="margin-top:8px">ឆមាស = មធ្យមភាគនៃខែដែលមានពិន្ទុ។ ឆ្នាំ = មធ្យមភាគនៃឆមាសទី១ និងទី២។</p><div class="trkgrid" id="semBox"></div></details>
+      <details class="trk adm-only"><summary>កំណត់ខែដែលរាប់ក្នុងឆមាសនីមួយៗ</summary><p class="hint" style="margin-top:8px">ឆមាស = មធ្យមភាគនៃខែដែលមានពិន្ទុ។ ឆ្នាំ = មធ្យមភាគនៃឆមាសទី1 និងទី2។</p><div class="trkgrid" id="semBox"></div></details>
       <p id="perEmpty" class="empty" hidden>សូមជ្រើសថ្នាក់មួយនៅប្រអប់ "ថ្នាក់" ខាងឆ្វេង (មិនមែន "ថ្នាក់ទាំងអស់")</p>
       <div class="paper-page" id="perPaper">
         <div class="bk-top">
@@ -223,9 +223,9 @@
 
     <div id="pHon" hidden>
       <div class="off-tools">
-        <div><h2>តារាងកិត្តិយស</h2><p>សិស្សពូកែទី ១ ដល់ ៥ ក្នុងថ្នាក់។ ជ្រើសថ្នាក់ និងខែនៅរបារតម្រង។</p></div>
+        <div><h2>តារាងកិត្តិយស</h2><p>សិស្សពូកែទី 1 ដល់ 5 ក្នុងថ្នាក់។ ជ្រើសថ្នាក់ និងខែនៅរបារតម្រង។</p></div>
         <div class="tools">
-          <select id="honType" onchange="renderHon()"><option value="month">ប្រចាំខែ</option><option value="s1">ប្រចាំឆមាសទី១</option><option value="s2">ប្រចាំឆមាសទី២</option><option value="year">ប្រចាំឆ្នាំ</option></select>
+          <select id="honType" onchange="renderHon()"><option value="month">ប្រចាំខែ</option><option value="s1">ប្រចាំឆមាសទី1</option><option value="s2">ប្រចាំឆមាសទី2</option><option value="year">ប្រចាំឆ្នាំ</option></select>
           <button class="btn" onclick="window.print()">បោះពុម្ព / រក្សាទុកជា PDF</button>
         </div>
       </div>
@@ -262,11 +262,11 @@
 
     <div id="pCert" hidden>
       <div class="off-tools">
-        <div><h2>ប័ណ្ណសរសើរសិស្សពូកែ</h2><p>បង្កើតប័ណ្ណសរសើរដោយស្វ័យប្រវត្តិតាមចំណាត់ថ្នាក់ក្នុងថ្នាក់នីមួយៗ (១ សន្លឹក ១ នាក់)។ ពេលបោះពុម្ព សូមជ្រើស Landscape និងបើក Background graphics។</p></div>
+        <div><h2>ប័ណ្ណសរសើរសិស្សពូកែ</h2><p>បង្កើតប័ណ្ណសរសើរដោយស្វ័យប្រវត្តិតាមចំណាត់ថ្នាក់ក្នុងថ្នាក់នីមួយៗ (1 សន្លឹក 1 នាក់)។ ពេលបោះពុម្ព សូមជ្រើស Landscape និងបើក Background graphics។</p></div>
         <div class="tools">
           <select id="ctClass" onchange="renderCert()"></select>
-          <select id="ctType" onchange="renderCert()"><option value="month">ប្រចាំខែ</option><option value="s1">ឆមាសទី១</option><option value="s2">ឆមាសទី២</option><option value="year">ប្រចាំឆ្នាំ</option></select>
-          <select id="ctN" onchange="renderCert()"><option value="3">ទី ១-៣</option><option value="5">ទី ១-៥</option><option value="10">ទី ១-១០</option></select>
+          <select id="ctType" onchange="renderCert()"><option value="month">ប្រចាំខែ</option><option value="s1">ឆមាសទី1</option><option value="s2">ឆមាសទី2</option><option value="year">ប្រចាំឆ្នាំ</option></select>
+          <select id="ctN" onchange="renderCert()"><option value="3">ទី 1-3</option><option value="5">ទី 1-5</option><option value="10">ទី 1-10</option></select>
           <button class="btn ghost adm-only" onclick="editHR()">កំណត់គ្រូបន្ទុកថ្នាក់</button>
           <button class="btn" onclick="window.print()">បោះពុម្ព / រក្សាទុកជា PDF</button>
         </div>
@@ -277,10 +277,10 @@
 
     <div id="pNum" hidden>
       <div class="off-tools">
-        <div><h2>ចំនួនសិស្សតាមលំដាប់ពិន្ទុ</h2><p>ចំនួនសិស្សប្រុស/ស្រី តាមចន្លោះពិន្ទុ (០, ១-១០ ... ១៤១-១៥០) ក្នុងមុខវិជ្ជានីមួយៗ និងចំនួនសិស្សជាប់ (ពិន្ទុ ≥ ពាក់កណ្ដាលពិន្ទុអតិបរមា)។ ១ ថ្នាក់ ១ សន្លឹក A4 ផ្ដេក។</p></div>
+        <div><h2>ចំនួនសិស្សតាមលំដាប់ពិន្ទុ</h2><p>ចំនួនសិស្សប្រុស/ស្រី តាមចន្លោះពិន្ទុ (0, 1-10 ... 141-150) ក្នុងមុខវិជ្ជានីមួយៗ និងចំនួនសិស្សជាប់ (ពិន្ទុ ≥ ពាក់កណ្ដាលពិន្ទុអតិបរមា)។ 1 ថ្នាក់ 1 សន្លឹក A4 ផ្ដេក។</p></div>
         <div class="tools">
           <select id="nmClass" onchange="renderNum()"></select>
-          <select id="nmType" onchange="renderNum()"><option value="year">មធ្យមភាគ ឆមាសទី១+ទី២</option><option value="s1">ឆមាសទី១</option><option value="s2">ឆមាសទី២</option><option value="month">ប្រចាំខែ (តាមខែដែលបានជ្រើស)</option></select>
+          <select id="nmType" onchange="renderNum()"><option value="year">មធ្យមភាគ ឆមាសទី1+ទី2</option><option value="s1">ឆមាសទី1</option><option value="s2">ឆមាសទី2</option><option value="month">ប្រចាំខែ (តាមខែដែលបានជ្រើស)</option></select>
           <button class="btn ghost adm-only" onclick="editHR()">កំណត់គ្រូបន្ទុកថ្នាក់</button><button class="btn" onclick="window.print()">បោះពុម្ព / រក្សាទុកជា PDF</button>
         </div>
       </div>
@@ -289,11 +289,11 @@
 
     <div id="pPlan" hidden>
       <div class="off-tools">
-        <div><h2>ផែនការបង្រៀន</h2><p>ផែនការនិទ្ទេសតាមមុខវិជ្ជា (ត្រីមាស ១/២/៣ ឬ ១ ឆ្នាំ)។ «ទិន្នន័យមូលដ្ឋាន» និង «ចុងខែ» គណនាដោយស្វ័យប្រវត្តិពីពិន្ទុ។ «ផែនការ» និង «% ចុងឆ្នាំ» វាយបញ្ចូលបាន ហើយរក្សាទុកដោយស្វ័យប្រវត្តិ។</p></div>
+        <div><h2>ផែនការបង្រៀន</h2><p>ផែនការនិទ្ទេសតាមមុខវិជ្ជា (ត្រីមាស 1/2/3 ឬ 1 ឆ្នាំ)។ «ទិន្នន័យមូលដ្ឋាន» និង «ចុងខែ» គណនាដោយស្វ័យប្រវត្តិពីពិន្ទុ។ «ផែនការ» និង «% ចុងឆ្នាំ» វាយបញ្ចូលបាន ហើយរក្សាទុកដោយស្វ័យប្រវត្តិ។</p></div>
         <div class="tools">
           <select id="plClass" onchange="renderPlan()"></select>
           <select id="plSubj" onchange="renderPlan()"></select>
-          <select id="plView" onchange="renderPlan()"><option value="1">ត្រីមាសទី១ (ធ្នូ-កុម្ភៈ)</option><option value="2">ត្រីមាសទី២ (មីនា-មិថុនា)</option><option value="3">ត្រីមាសទី៣ (កក្កដា-កញ្ញា)</option><option value="Y">១ ឆ្នាំ</option></select>
+          <select id="plView" onchange="renderPlan()"><option value="1">ត្រីមាសទី1 (ធ្នូ-កុម្ភៈ)</option><option value="2">ត្រីមាសទី2 (មីនា-មិថុនា)</option><option value="3">ត្រីមាសទី3 (កក្កដា-កញ្ញា)</option><option value="Y">1 ឆ្នាំ</option></select>
           <select id="plBase" onchange="renderPlan()"></select>
           <button class="btn ghost" onclick="editPlanMeta()">ព័ត៌មានគ្រូ</button>
           <button class="btn ghost" onclick="resetPlan()">កំណត់ផែនការឡើងវិញ</button>
@@ -315,7 +315,7 @@
       <div class="off-tools">
         <div><h2>ប័ណ្ណលទ្ធផលសិក្សារបស់សិស្ស</h2><p>ជ្រើសថ្នាក់នៅរបារខាងឆ្វេង រួចជ្រើសសិស្ស ឬ "ទាំងថ្នាក់" ដើម្បីបោះពុម្ពម្នាក់ម្ខាងក្រដាសមួយសន្លឹក។ ប្រចាំខែប្រើខែនៅរបារខាងឆ្វេង។</p></div>
         <div class="tools">
-          <select id="rcType" onchange="renderCard()"><option value="month">ប្រចាំខែ</option><option value="s1">ប្រចាំឆមាសទី១</option><option value="s2">ប្រចាំឆមាសទី២</option><option value="year">ប្រចាំឆ្នាំ</option></select>
+          <select id="rcType" onchange="renderCard()"><option value="month">ប្រចាំខែ</option><option value="s1">ប្រចាំឆមាសទី1</option><option value="s2">ប្រចាំឆមាសទី2</option><option value="year">ប្រចាំឆ្នាំ</option></select>
           <select id="rcStu" onchange="renderCard()"></select>
           <button class="btn" onclick="window.print()">បោះពុម្ព / រក្សាទុកជា PDF</button>
         </div>
@@ -336,6 +336,6 @@
   </div>
 </main>
 </div>
-<script src="script.js?v=37"></script>
+<script src="script.js?v=41"></script>
 </body>
 </html>

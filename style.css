@@ -1748,3 +1748,22 @@ input.num:disabled{background:#EEF1F6;color:#9AA5B8;cursor:not-allowed;border-st
 .lhint{font-size:12.5px;color:#5B6B86;margin:2px 0 6px}
 #pwScreen[hidden]{display:none}
 #btnOut{margin-left:6px}
+
+/* ===== នាំចូលពី Excel ===== */
+.im-box{width:min(860px,100%)}
+.im-box h3{margin:0 0 6px;color:#0C2A5B}.im-box p{margin:4px 0 10px;color:#44546F;font-size:14px;line-height:1.6}
+.im-row{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:10px}
+.im-row label{display:flex;flex-direction:column;gap:4px;font-weight:600;color:#0C2A5B;font-size:13.5px}
+.im-row select{border:1.5px solid #CFE0F7;border-radius:10px;padding:8px 12px;background:#fff}
+.im-row label.im-ck{flex-direction:row;align-items:center;gap:8px;font-weight:500}
+#imTxt{width:100%;min-height:110px;border:1.5px dashed #9FC1EE;border-radius:12px;padding:10px;font-family:inherit;font-size:13px;background:#F7FAFF;resize:vertical;box-sizing:border-box}
+.im-map{margin:12px 0 6px}.im-map small{color:#5B6B86}
+.im-cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin-top:8px}
+.im-cols label{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:#33415C}
+.im-cols label span{font-weight:700;color:#0C2A5B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.im-cols select{border:1.5px solid #CFE0F7;border-radius:8px;padding:5px 8px;background:#fff;font-size:12.5px}
+.im-sum{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.im-bad{background:#FDECEC!important;color:#B42318!important}
+.im-warn{color:#B42318!important;font-weight:600}
+.im-errs{margin:4px 0 10px;padding-left:20px;color:#B42318;font-size:13px}
+.im-prev td{font-size:13px}.im-no td{color:#B42318}

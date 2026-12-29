@@ -1060,3 +1060,100 @@ async function usDelAcc(i){
   const {error}=await _supabase.rpc('admin_delete_user',{p_user:u.user_id});
   if(error)return alert('លុបមិនបាន៖ '+error.message);
   plToast('បានលុបគណនី');renderUsers()}
+
+
+// ===== នាំចូលសិស្ស/ពិន្ទុពី Excel (Copy → Paste) =====
+var IM=null;
+const nz=t=>String(t==null?'':t).replace(/[\s\u200b\u200c\u200d\u00a0]+/g,'');
+const khNum=t=>String(t).replace(/[០-៩]/g,d=>'០១២៣៤៥៦៧៨៩'.indexOf(d)).replace(',','.');
+function imParse(txt){
+  const rows=txt.split(/\r?\n/).map(l=>l.split('\t').map(c=>c.trim().replace(/^"(.*)"$/,'$1'))).filter(r=>r.some(c=>c!==''));
+  const isSex=c=>['ប្រុស','ស្រី','ប','ស'].includes(c);
+  const sx=r=>{for(let i=0;i<=3&&i<r.length;i++)if(isSex(r[i])&&i>0)return i;return -1};
+  const first=rows.findIndex(r=>sx(r)>0);
+  if(first<0)return{data:[],hdr:[],sx:-1,w:0};
+  const S0=sx(rows[first]);let hdr=[];
+  for(let i=first-1;i>=0;i--){const r=rows[i];if(sx(r)<0&&r.filter(c=>c!=='').length>=3){hdr=r;break}}
+  const data=rows.slice(first).filter(r=>sx(r)==S0).map(r=>{
+    const nm=r.slice(0,S0).filter((c,i)=>c!==''&&!(i==0&&/^\d+$/.test(c))).join(' ');
+    const sex=['ប្រុស','ប'].includes(r[S0])?'ប្រុស':'ស្រី';
+    return{name:nm,sex,cells:r.slice(S0+1)}});
+  const w=Math.max(0,...data.map(d=>d.cells.length),hdr.length-S0-1);
+  return{data,hdr:hdr.slice(S0+1),sx:S0,w};
+}
+function imGuess(h,k,L,hasHdr){
+  const n=nz(h);
+  if(hasHdr){
+    if(!n)return '';
+    let f=L.find(x=>nz(x[0])==n)||L.find(x=>n.length>=3&&(nz(x[0]).includes(n)||n.includes(nz(x[0]))))||L.find(x=>n.length>=4&&nz(x[0]).slice(0,4)==n.slice(0,4));
+    return f?f[0]:''}
+  return L[k]?L[k][0]:''}
+function openImport(createDefault){
+  document.getElementById('imModal')?.remove();
+  const opts=clsList(),cur=($('#scClass')&&$('#scClass').value!='ALL'&&opts.includes($('#scClass').value))?$('#scClass').value:(cls()!='ALL'&&opts.includes(cls())?cls():opts[0]);
+  IM={cls:cur,month:mo(),text:'',P:{data:[],hdr:[],sx:-1,w:0},map:[],create:!!createDefault&&isAdmin()};
+  const m=document.createElement('div');m.id='imModal';m.className='hr-modal';
+  m.innerHTML=`<div class="hr-box im-box"><h3>នាំចូលពី Excel</h3>
+  <p>ក្នុង Excel ជ្រើសជួរសិស្សទាំងអស់ (អាចរួមទាំងជួរក្បាលតារាង) ចុច <b>Ctrl+C</b> រួចចុចក្នុងប្រអប់ខាងក្រោម ហើយ <b>Ctrl+V</b>។ ជួរត្រូវមាន ឈ្មោះ និង ភេទ ដូចតារាងពិន្ទុប្រចាំខែ។</p>
+  <div class="im-row"><label>ថ្នាក់<select id="imCls">${(isAdmin()?CLASSES:opts).map(c=>`<option ${c==IM.cls?'selected':''}>${c}</option>`).join('')}</select></label>
+  <label>ខែ<select id="imMo">${MN.map((n,i)=>{const v=String(i+1).padStart(2,'0');return`<option value="${v}" ${v==IM.month?'selected':''}>${n}</option>`}).join('')}</select></label>
+  ${isAdmin()?`<label class="im-ck"><input type="checkbox" id="imCreate" ${IM.create?'checked':''}> បង្កើតសិស្សថ្មី បើរកមិនឃើញក្នុងថ្នាក់</label>`:''}</div>
+  <textarea id="imTxt" placeholder="បិទភ្ជាប់ (Ctrl+V) នៅទីនេះ…"></textarea>
+  <div id="imOut"></div>
+  <div class="hr-act"><button class="btn ghost" id="imCancel">បោះបង់</button><button class="btn" id="imGo" disabled>នាំចូល</button></div></div>`;
+  document.body.appendChild(m);
+  const rebuild=()=>{IM.P=imParse(IM.text);const L=subsG(kOf(IM.cls)),hasH=IM.P.hdr.some(c=>nz(c));IM.map=Array.from({length:IM.P.w},(_,k)=>imGuess(IM.P.hdr[k]||'',k,L,hasH));imRender()};
+  $('#imTxt').addEventListener('input',e=>{IM.text=e.target.value;rebuild()});
+  $('#imCls').onchange=e=>{IM.cls=e.target.value;rebuild()};
+  $('#imMo').onchange=e=>{IM.month=e.target.value;imRender()};
+  if($('#imCreate'))$('#imCreate').onchange=e=>{IM.create=e.target.checked;imRender()};
+  $('#imCancel').onclick=()=>m.remove();$('#imGo').onclick=imApply;
+}
+function imCalc(){
+  const L=subsG(kOf(IM.cls)),max=Object.fromEntries(L),stu=S.filter(s=>s.cls==IM.cls),by=new Map();
+  stu.forEach(s=>{by.set(nz(s.name),s);const p=s.name.trim().split(/\s+/);if(p.length==2)by.set(nz(p[1]+p[0]),by.get(nz(p[1]+p[0]))||s)});
+  const out=[];let ok=0,miss=0,bad=0,cells=0;
+  IM.P.data.forEach(d=>{
+    const s=by.get(nz(d.name)),vals={},errs=[];
+    IM.map.forEach((j,k)=>{const raw=nz(d.cells[k]);if(!j||raw==='')return;
+      const v=parseFloat(khNum(raw));
+      if(isNaN(v)||!/^[\d.]+$/.test(khNum(raw))){errs.push(j+': «'+d.cells[k]+'»មិនមែនលេខ');return}
+      if(v<0||v>max[j]){errs.push(j+': '+v+' លើសអតិបរមា '+max[j]);return}
+      if(!canSub(j,IM.cls)){errs.push(j+': គ្មានសិទ្ធ');return}
+      vals[j]=Math.round(v*10)/10;cells++});
+    if(s)ok++;else if(IM.create)miss++;else{miss++}
+    if(errs.length)bad++;
+    out.push({d,s,vals,errs})});
+  return{out,ok,miss,bad,cells,L}}
+function imRender(){
+  const el=$('#imOut');if(!el)return;
+  const P=IM.P;
+  if(!P.data.length){el.innerHTML=IM.text.trim()?'<p class="im-warn">រកមិនឃើញជួរសិស្ស (ត្រូវមានជួរ ឈ្មោះ + ភេទ ប្រុស/ស្រី)។ សូមពិនិត្យថាបាន copy ត្រឹមត្រូវ។</p>':'';$('#imGo').disabled=true;return}
+  const C=imCalc(),L=C.L,hasH=P.hdr.some(c=>nz(c));
+  const sel=P.w?`<div class="im-map"><b>ផ្គូផ្គងជួរឈរ ↔ មុខវិជ្ជា</b> <small>${hasH?'(ទាយតាមក្បាលតារាង — អាចកែបាន)':'(គ្មានក្បាលតារាង — ទាយតាមលំដាប់ — សូមពិនិត្យ)'}</small><div class="im-cols">${IM.map.map((j,k)=>`<label><span>${esc(P.hdr[k]||('ជួរ '+(k+1)))}</span><select onchange="IM.map[${k}]=this.value;imRender()"><option value="">— មិននាំចូល —</option>${L.map(x=>`<option value="${esc(x[0])}" ${x[0]==j?'selected':''} ${canSub(x[0],IM.cls)?'':'disabled'}>${esc(x[0])} (/${x[1]})${canSub(x[0],IM.cls)?'':' ✕សិទ្ធ'}</option>`).join('')}</select></label>`).join('')}</div></div>`:'';
+  const dup=IM.map.filter(x=>x).length!=new Set(IM.map.filter(x=>x)).size;
+  const bads=C.out.filter(r=>r.errs.length).slice(0,6).map(r=>`<li>${esc(r.d.name)}៖ ${esc(r.errs.join('; '))}</li>`).join('');
+  const prev=C.out.slice(0,6).map(r=>`<tr class="${r.s?'':'im-no'}"><td>${esc(r.d.name)}</td><td>${r.s?'✓ ត្រូវគ្នា':(IM.create?'+ បង្កើតថ្មី':'✗ រកមិនឃើញ')}</td><td>${Object.entries(r.vals).map(([j,v])=>esc(j)+'='+v).join(' · ')||'—'}</td></tr>`).join('');
+  el.innerHTML=`${sel}${dup?'<p class="im-warn">មានមុខវិជ្ជាជ្រើសស្ទួនលើច្រើនជួរឈរ សូមកែ។</p>':''}
+  <div class="im-sum"><span class="chip">${P.data.length} ជួរសិស្ស</span><span class="chip">ត្រូវគ្នា ${C.ok}</span><span class="chip ${C.miss?'im-bad':''}">${IM.create?'បង្កើតថ្មី':'រកមិនឃើញ'} ${C.miss}</span><span class="chip">ពិន្ទុត្រឹមត្រូវ ${C.cells}</span><span class="chip ${C.bad?'im-bad':''}">កំហុស ${C.bad} ជួរ</span></div>
+  ${bads?`<ul class="im-errs">${bads}</ul>`:''}
+  <div class="tw"><table class="std-table im-prev"><thead><tr><th>ឈ្មោះ</th><th>ស្ថានភាព</th><th>ពិន្ទុដែលនឹងរក្សាទុក</th></tr></thead><tbody>${prev}</tbody></table></div>`;
+  $('#imGo').disabled=dup||!(C.cells||(IM.create&&C.miss));
+  $('#imGo').textContent='នាំចូល ('+C.cells+' ពិន្ទុ'+(IM.create&&C.miss?' + '+C.miss+' សិស្សថ្មី':'')+')'}
+async function imApply(){
+  const C=imCalc(),m=IM.month,btn=$('#imGo');btn.disabled=true;
+  try{
+    if(IM.create&&isAdmin()){
+      for(const r of C.out){if(r.s)continue;
+        const id=S.length?Math.max(...S.map(s=>s.id))+1:1;
+        const s={id,name:r.d.name.trim(),sex:r.d.sex,cls:IM.cls};S.push(s);r.s=s;await save('student_add',id)}}
+    const rows=[];
+    C.out.forEach(r=>{if(!r.s||!Object.keys(r.vals).length)return;
+      const o=((SC[r.s.id]??={})[m]??={});Object.assign(o,r.vals);
+      rows.push({student_id:r.s.id,month:m,scores:o})});
+    saveLocal();
+    if(rows.length){const {error}=await _supabase.from('scores_data').upsert(rows,{onConflict:'student_id,month'});if(error)permDenied(error)}
+    document.getElementById('imModal')?.remove();
+    $('#selMonth').value=m;monthPicked=true;render();
+    plToast('នាំចូលរួចរាល់៖ '+C.cells+' ពិន្ទុ'+(rows.length?' ('+rows.length+' សិស្ស)':''));
+  }catch(e){console.warn(e);btn.disabled=false;plToast('នាំចូលមិនបាន សូមព្យាយាមម្ដងទៀត')}}

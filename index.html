@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&family=Noto+Sans+Khmer:wght@400;500;700&family=Moul&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=36">
+<link rel="stylesheet" href="style.css?v=37">
 <!-- Supabase JS Client CDN -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -105,6 +105,7 @@
           <div class="tools">
             <input type="search" id="q" placeholder="ស្វែងរកឈ្មោះ..." oninput="renderRest()">
             <button class="btn green" onclick="exportToExcel()">ទាញយក CSV</button>
+            <button class="btn ghost adm-only" onclick="openImport(true)">នាំចូលពី Excel</button>
             <button class="btn adm-only" style="background:#4f46e5" onclick="pushAllToSupabase()">Sync ទៅ Supabase</button>
           </div>
         </div>
@@ -130,7 +131,7 @@
 
     <div id="pSc" class="card" hidden>
       <div class="lhead"><h2>បញ្ចូលពិន្ទុតាមខែ</h2>
-        <div class="tools"><label class="inl">ថ្នាក់<select id="scClass" onchange="renderGrid()"></select></label></div></div>
+        <div class="tools"><label class="inl">ថ្នាក់<select id="scClass" onchange="renderGrid()"></select></label><button class="btn" onclick="openImport()">នាំចូលពី Excel</button></div></div>
       <div class="tabs" id="lvTabs"></div>
       <details class="trk adm-only"><summary>កំណត់ឆាក់ថ្នាក់ទី ១១ និង ១២ (វិទ្យាសាស្ត្រ / សង្គម)</summary><div class="trkgrid" id="trackBox"></div></details>
       <div class="lhead adm-only"><div class="chips" id="subjChips"></div>
@@ -335,6 +336,6 @@
   </div>
 </main>
 </div>
-<script src="script.js?v=36"></script>
+<script src="script.js?v=37"></script>
 </body>
 </html>

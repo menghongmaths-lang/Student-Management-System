@@ -1635,3 +1635,42 @@ button.btn[onclick*="pushAll"]{background:linear-gradient(120deg,#0C2A5B,#1D6FE0
 .chip small{color:#4F6485}
 .std-table td{color:var(--ink)}
 .std-table td:nth-child(2){font-weight:600}
+
+/* ===== ផែនការបង្រៀន ===== */
+.plan-page{padding:14px 22px 18px}
+.plan-page .bk-top{margin-bottom:2px}
+.pl-info{display:flex;justify-content:space-between;gap:20px;color:var(--bl);font-size:13px;line-height:1.7;margin:4px 0 2px}
+.pl-info b{color:#111}
+.pl-info b.pk{color:var(--pk)}
+.pl-lv{font-size:12.5px;color:var(--bl);margin:2px 0 8px;line-height:1.6}
+.pl-lv b{color:var(--rd)}
+.pl-ttl{color:var(--pk);font-weight:700;font-size:14px;margin:8px 0 3px}
+.pl-ttl small{color:var(--gr);font-weight:700;margin-left:8px}
+.plan-table{width:100%;table-layout:fixed;font-size:12px;margin-bottom:6px}
+.plan-table th,.plan-table td{padding:2px 3px;text-align:center;height:24px;line-height:1.25}
+.plan-table thead th{color:var(--bl);font-weight:700;font-size:11.5px}
+.plan-table th.plt{width:11%;color:var(--pk)}
+.plan-table td.pg{font-weight:700;font-size:14px;width:6%}
+.plan-table td.pn{font-weight:700;color:#111}
+.plan-table tr.ptot td{font-weight:700;color:var(--pk);background:#FBF8FF}
+.plan-table td.bad{color:#DC2626!important;background:#FFE9E9!important}
+.plan-table td.pin{padding:0}
+.plan-table td.pin input{width:100%;box-sizing:border-box;border:0;border-bottom:1.5px dashed #F97316;background:#FFF8F0;text-align:center;font:inherit;font-weight:700;color:#111;padding:3px 2px;border-radius:0;min-height:0!important}
+.plan-table td.pin input:focus{outline:none;background:#FFEBD6;box-shadow:none}
+.plan-table td.pin input::-webkit-inner-spin-button{opacity:.4}
+.pl-date{text-align:right;color:var(--bl);font-size:12.5px;margin:6px 0 2px}
+.pl-sign{display:flex;justify-content:space-between;text-align:center;color:var(--bl);font-size:12.5px;line-height:1.6;padding:0 20px;margin-top:2px}
+.pl-sign b{color:var(--bl)}
+.pl-sign .nm{margin-top:34px;font-weight:700;color:#111}
+@media print{
+  .plan-page{padding:6mm 8mm}
+  .plan-table{font-size:10.5px}
+  .plan-table th,.plan-table td{height:17px;padding:1px 2px}
+  .plan-table td.pin input{border:0;background:transparent;padding:0;color:#111}
+  .plan-table td.pin input::-webkit-inner-spin-button{display:none}
+  .pl-sign .nm{margin-top:22px}
+  .plan-table td.bad{background:transparent!important}
+}
+.plan-table td.pin:last-child{white-space:nowrap;display:table-cell}
+.plan-table td.pin:last-child input{width:62%;display:inline-block}
+.plan-table td.pin:last-child span{font-weight:700;margin-left:2px}

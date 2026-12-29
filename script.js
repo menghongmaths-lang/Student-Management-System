@@ -136,7 +136,7 @@ function autoMonth(){
   const order=['11','12','01','02','03','04','05','06','07','08','09','10'];
   const last=order.filter(has).pop();
   if(last)$('#selMonth').value=last}
-function showTab(id){curTab=id;updateHeader();setTimeout(()=>{if(typeof syncTopScroll=='function')syncTopScroll();renderCert();renderNum()},0);['pCard','pPeriod','pDash','pStu','pSc','pAt','officialSection','pBook','pHon','pAbs','pCert','pNum'].forEach(x=>$('#'+x).hidden=x!=id);
+function showTab(id){curTab=id;updateHeader();setTimeout(()=>{if(typeof syncTopScroll=='function')syncTopScroll();renderCert();renderNum();renderPlan()},0);['pCard','pPeriod','pDash','pStu','pSc','pAt','officialSection','pBook','pHon','pAbs','pCert','pNum','pPlan'].forEach(x=>$('#'+x).hidden=x!=id);
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==id))}
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.t)showTab(b.dataset.t)};
 function render(){autoMonth();updateHeader();renderLv();fillSubj();renderGrid();renderAt();renderRest()}
@@ -730,3 +730,107 @@ function renderNum(){
   sel.value=have.includes(v)||v=='ALL'?v:'ALL';
   const T=$('#nmType').value,L=sel.value=='ALL'?have:[sel.value];
   $('#nmBox').innerHTML=L.length?L.map(c=>numPage(c,T)).join(''):'<p class="empty">មិនទាន់មានសិស្ស</p>'}
+
+
+// ===== ផែនការបង្រៀន (តាមគំរូ Excel) =====
+const PL_Q={1:[12,1,2],2:[3,5,6],3:[7,8,9]};
+const PL_GR=GRADES.map(g=>g[0]);
+let PLD={},PLM={};
+try{PLD=JSON.parse(localStorage.getItem('planData')||'{}')||{}}catch(e){}
+try{PLM=JSON.parse(localStorage.getItem('planMeta')||'{}')||{}}catch(e){}
+const plSave=()=>{try{localStorage.setItem('planData',JSON.stringify(PLD));localStorage.setItem('planMeta',JSON.stringify(PLM))}catch(e){}};
+const plKey=(c,j)=>c+'|'+j;
+function plPts(mx){
+  const f=v=>Math.round(v*10)/10,mins=GRADES.map(g=>f(g[1]*mx/100)),out=[];
+  for(let i=GRADES.length-1;i>=0;i--){
+    const a=mins[i],b=i?mins[i-1]:null,L=GRADES[i][0];
+    if(i==GRADES.length-1)out.push(`${L} ក្រោម ${kh(mins[i-1])} ពិន្ទុ`);
+    else if(i==0)out.push(`${L} ពី ${kh(a)}-${kh(mx)} ពិន្ទុ`);
+    else out.push(Number.isInteger(a)&&Number.isInteger(b)?`${L} ពី ${kh(a)}-${kh(b-1)} ពិន្ទុ`:`${L} ពី ${kh(a)} ដល់ក្រោម ${kh(b)} ពិន្ទុ`)}
+  return out.join(' · ')}
+function plDist(C,j,mx,getter){
+  const vals=C.map(s=>getter(s,j));
+  if(!vals.some(v=>v!=null))return null;
+  const cnt=Array(6).fill(0);
+  vals.forEach(v=>{cnt[PL_GR.indexOf(grade((v||0)/mx*100))]++});
+  return cnt}
+function plSrc(src){
+  if(src=='S1')return (s,j)=>semSc(s,1,j);
+  if(src=='S2')return (s,j)=>semSc(s,2,j);
+  if(src=='Y')return (s,j)=>perSc(s,'year',j);
+  return (s,j)=>monthSc(s,+src.slice(1),j)}
+function plDefaultBase(C,j){
+  for(const k of ['S1','Y','S2'])if(C.some(s=>plSrc(k)(s,j)!=null))return k;
+  for(const m of [11,10,9,12,8,7,6,5,4,3,2,1])if(C.some(s=>monthSc(s,m,j)!=null))return 'M'+m;
+  return 'S1'}
+function plPrepare(){
+  const cs=CLASSES.filter(c=>S.some(s=>s.cls==c)),cl=$('#plClass'),pv=cl.value;
+  cl.innerHTML=cs.map(c=>`<option>${c}</option>`).join('');
+  cl.value=cs.includes(pv)?pv:(cs[0]||'');
+  const c=cl.value,sb=$('#plSubj'),ps=sb.value,L=c?subsG(kOf(c)):[];
+  sb.innerHTML=L.map(([j,mx])=>`<option value="${esc(j)}">${esc(j)} (${mx})</option>`).join('');
+  sb.value=L.some(x=>x[0]==ps)?ps:(L.find(x=>x[0]=='គណិតវិទ្យា')||L[0]||[''])[0];
+  const j=sb.value,C=S.filter(s=>s.cls==c),bs=$('#plBase'),pb=bs.value;
+  const opts=[['S1','មូលដ្ឋាន៖ ឆមាសទី១'],['S2','មូលដ្ឋាន៖ ឆមាសទី២'],['Y','មូលដ្ឋាន៖ មធ្យមភាគឆ្នាំ'],...MN.map((n,i)=>['M'+(i+1),'មូលដ្ឋាន៖ ខែ'+n])];
+  bs.innerHTML=opts.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('');
+  const def=c&&j?plDefaultBase(C,j):'S1';
+  bs.value=bs.dataset.u&&opts.some(o=>o[0]==pb)?pb:def;
+  bs.onchange=()=>{bs.dataset.u=1;renderPlan()}}
+function plBlock(c,j,mx,C,months,base,title){
+  const tot=C.length,key=plKey(c,j),D=PLD[key]=PLD[key]||{plan:{},target:null};
+  const pct=(n)=>tot?(n/tot*100).toFixed(1).replace(/\.0$/,'')+'%':'';
+  const plan=m=>D.plan[m]||base||Array(6).fill(0);
+  const act=months.map(m=>plDist(C,j,mx,(s,jj)=>monthSc(s,m,jj)));
+  const tgtDef=()=>{const ms=[].concat(...Object.values(PL_Q)).reverse();for(const m of ms)if(D.plan[m])return D.plan[m].map(n=>tot?Math.round(n/tot*10000)/100:0);return base?base.map(n=>tot?Math.round(n/tot*10000)/100:0):Array(6).fill(0)};
+  const tg=D.target||tgtDef();
+  let head=`<tr><th rowspan="3">និទ្ទេស</th><th colspan="2" rowspan="2">ទិន្នន័យ<br>មូលដ្ឋាន</th>${months.map(m=>`<th colspan="4">ខែ${MN[m-1]}</th>`).join('')}<th rowspan="3" class="plt">ចំនួន % ចុងឆ្នាំសិក្សា</th></tr>
+<tr>${months.map(m=>`<th colspan="2">ផែនការ</th><th colspan="2">ចុងខែ${MN[m-1]}</th>`).join('')}</tr>
+<tr><th>ចំនួន</th><th>%</th>${months.map(()=>'<th>ចំនួន</th><th>%</th><th>ចំនួន</th><th>%</th>').join('')}</tr>`;
+  let body='';
+  PL_GR.forEach((g,i)=>{
+    body+=`<tr><td class="pg g${g}c">${g}</td><td class="pn">${base?base[i]:''}</td><td>${base?pct(base[i]):''}</td>`;
+    months.forEach((m,k)=>{const p=plan(m)[i],a=act[k];
+      body+=`<td class="pin"><input type="number" min="0" value="${p}" data-k="${esc(key)}" data-m="${m}" data-i="${i}" onchange="plSet(this)"></td><td>${pct(p)}</td><td class="pn">${a?a[i]:''}</td><td>${a?pct(a[i]):''}</td>`});
+    body+=`<td class="pin"><input type="number" min="0" max="100" step="0.1" value="${tg[i]}" data-k="${esc(key)}" data-t="1" data-i="${i}" onchange="plSet(this)"><span>%</span></td></tr>`});
+  const sum=a=>a?a.reduce((x,y)=>x+y,0):null;
+  body+=`<tr class="ptot"><td>សរុប</td><td>${base?sum(base):''}</td><td>${base?pct(sum(base)):''}</td>`;
+  months.forEach((m,k)=>{const sp=sum(plan(m)),a=act[k],bad=tot&&sp!=tot;
+    body+=`<td class="${bad?'bad':''}">${sp}</td><td class="${bad?'bad':''}">${pct(sp)}</td><td>${a?sum(a):''}</td><td>${a?pct(sum(a)):''}</td>`});
+  body+=`<td>${(tg.reduce((x,y)=>x+(+y||0),0)).toFixed(1).replace(/\.0$/,'')}%</td></tr>`;
+  return`<div class="pl-ttl">ចំនួន និងភាគរយ ${esc(j)}${title?` <small>${title}</small>`:''}</div><table class="score-table plan-table"><thead>${head}</thead><tbody>${body}</tbody></table>`}
+function plSet(el){
+  const D=PLD[el.dataset.k]=PLD[el.dataset.k]||{plan:{},target:null},i=+el.dataset.i,v=Math.max(0,+el.value||0);
+  if(el.dataset.t){D.target=D.target||Array(6).fill(0);D.target[i]=v}
+  else{const m=el.dataset.m;if(!D.plan[m]){const b=window.__plBase||Array(6).fill(0);D.plan[m]=b.slice()}D.plan[m][i]=v}
+  plSave();renderPlan()}
+function plMeta(){return{t:PLM.t||HR_TEACHER,d:PLM.d||'ឌី ឧស្សាហ៍',h:PLM.h||'',p:PLM.p||'',dp:PLM.dp||''}}
+function editPlanMeta(){
+  const m=plMeta(),t=prompt('ឈ្មោះគ្រូមុខវិជ្ជា',m.t);if(t===null)return;
+  const d=prompt('ឈ្មោះនាយករងបច្ចេកទេស',m.d);if(d===null)return;
+  const h=prompt('ឈ្មោះប្រធានក្រុមបច្ចេកទេស (អាចទុកទទេ)',m.h);if(h===null)return;
+  const p=prompt('លេខទូរស័ព្ទគ្រូ (អាចទុកទទេ)',m.p);if(p===null)return;
+  const dp=prompt('លេខទូរស័ព្ទនាយករងបច្ចេកទេស (អាចទុកទទេ)',m.dp);if(dp===null)return;
+  PLM={t:t.trim(),d:d.trim(),h:h.trim(),p:p.trim(),dp:dp.trim()};plSave();renderPlan()}
+function resetPlan(){
+  const c=$('#plClass').value,j=$('#plSubj').value;
+  if(!c||!j||!confirm('កំណត់ផែនការ '+j+' ថ្នាក់ '+c+' ឡើងវិញ (ដូចទិន្នន័យមូលដ្ឋាន)?'))return;
+  delete PLD[plKey(c,j)];plSave();renderPlan()}
+function renderPlan(){
+  if(typeof curTab=='undefined'||curTab!=='pPlan')return;
+  plPrepare();
+  const c=$('#plClass').value,j=$('#plSubj').value,box=$('#plBox');
+  if(!c||!j){box.innerHTML='<p class="empty">មិនទាន់មានសិស្ស ឬមុខវិជ្ជា</p>';return}
+  const mx=(subsG(kOf(c)).find(x=>x[0]==j)||[0,50])[1],C=S.filter(s=>s.cls==c);
+  const base=plDist(C,j,mx,plSrc($('#plBase').value));window.__plBase=base;
+  const v=$('#plView').value,fem=C.filter(s=>s.sex=='ស្រី').length,m=plMeta();
+  const qn={1:'ត្រីមាសទី១',2:'ត្រីមាសទី២',3:'ត្រីមាសទី៣',Y:'១ឆ្នាំ'}[v];
+  const blocks=v=='Y'?[1,2,3].map(q=>plBlock(c,j,mx,C,PL_Q[q],base,'ត្រីមាសទី'+kh(q))).join(''):plBlock(c,j,mx,C,PL_Q[v],base,'');
+  box.innerHTML=`<div class="paper-page book-page plan-page">
+<div class="bk-top"><div class="bk-l">ព្រះរាជាណាចក្រកម្ពុជា<br>ជាតិ សាសនា ព្រះមហាក្សត្រ<br><br>ខេត្តកណ្ដាល<br>មន្ទីរអប់រំ យុវជន និងកីឡា</div><div class="bk-r"></div></div>
+<div class="doc-title"><h2>ផែនការបង្រៀនឆ្នាំសិក្សា ២០២៦-២០២៧ (${qn} របស់គ្រូមុខវិជ្ជា ${esc(j)})</h2></div>
+<div class="pl-info"><div><div>ឈ្មោះសាលា វិទ្យាល័យ សាន់នីវូសំរោងធំ</div><div><b>ថ្នាក់ទី${kh(c)}</b></div><div>ឈ្មោះគ្រូ <b>${esc(m.t)}</b></div><div>ឈ្មោះនាយករងបច្ចេកទេស <b>${esc(m.d)}</b></div></div>
+<div><div>ចំនួនសិស្ស សរុប៖ <b class="pk">${kh(C.length)}</b> នាក់ ស្រី <b class="pk">${kh(fem)}</b> នាក់</div><div>លេខទូរស័ព្ទ៖ ${esc(m.p)}</div><div>លេខទូរស័ព្ទ៖ ${esc(m.dp)}</div></div></div>
+<div class="pl-lv"><b>កម្រិតពិន្ទុ៖</b> ${plPts(mx)}</div>
+${blocks}
+<div class="pl-date">ធ្វើនៅសំរោងធំ ថ្ងៃទី.......ខែ.......ឆ្នាំ........ ។</div>
+<div class="pl-sign"><div><b>បានឃើញ និងឯកភាព</b><br>នាយក/នាយករង</div><div><b>បានពិនិត្យត្រឹមត្រូវ</b><br>ប្រធានក្រុមបច្ចេកទេស${m.h?`<div class="nm">${esc(m.h)}</div>`:''}</div><div><b>រៀបចំដោយគ្រូមុខវិជ្ជា</b><div class="nm">${esc(m.t)}</div></div></div></div>`}

@@ -6,7 +6,7 @@
 <title>ប្រព័ន្ធគ្រប់គ្រងសិស្ស</title>
 <meta name="theme-color" content="#0C2A5B">
 <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&family=Noto+Sans+Khmer:wght@400;500;700&family=Moul&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=31">
+<link rel="stylesheet" href="style.css?v=32">
 <!-- Supabase JS Client CDN -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -39,9 +39,10 @@
     <button data-t="pAbs" data-title="បញ្ជីអវត្តមាន"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17M9.5 13.5l5 5M14.5 13.5l-5 5"/></svg><span>បញ្ជីអវត្តមាន</span></button>
     <button data-t="pCert" data-title="ប័ណ្ណសរសើរ"><svg viewBox="0 0 24 24"><path d="M12 3l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4L4.2 8.7l5.4-.8z"/><path d="M8 17.5L6.5 21l3.5-1.5M16 17.5L17.5 21 14 19.5"/></svg><span>ប័ណ្ណសរសើរ</span></button>
     <button data-t="pNum" data-title="ចំនួនសិស្សតាមពិន្ទុ"><svg viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M3.5 9.5h17M9 9.5V20M14.5 9.5V20M3.5 14.7h17"/></svg><span>ចំនួនសិស្សតាមពិន្ទុ</span></button>
+    <button data-t="pPlan" data-title="ផែនការបង្រៀន"><svg viewBox="0 0 24 24"><path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1z"/><rect x="5" y="5" width="14" height="16" rx="3"/><path d="M9 12h6M9 16h4"/></svg><span>ផែនការបង្រៀន</span></button>
   </nav>
   <div class="sfilter">
-    <h4>ទម្រង់</h4>
+    <h4>តម្រង</h4>
     <label id="lblClass">ថ្នាក់<select id="filterClass" onchange="render()"></select></label>
     <label>ខែ<select id="selMonth" onchange="monthPicked=true;render()"></select></label>
     <label id="lblSubj">មុខវិជ្ជា<select id="selSubj" onchange="renderRest()"></select></label>
@@ -268,6 +269,22 @@
       <div id="nmBox"></div>
     </div>
 
+    <div id="pPlan" hidden>
+      <div class="off-tools">
+        <div><h2>ផែនការបង្រៀន</h2><p>ផែនការនិទ្ទេសតាមមុខវិជ្ជា (ត្រីមាស ១/២/៣ ឬ ១ ឆ្នាំ)។ «ទិន្នន័យមូលដ្ឋាន» និង «ចុងខែ» គណនាដោយស្វ័យប្រវត្តិពីពិន្ទុ។ «ផែនការ» និង «% ចុងឆ្នាំ» វាយបញ្ចូលបាន ហើយរក្សាទុកដោយស្វ័យប្រវត្តិ។</p></div>
+        <div class="tools">
+          <select id="plClass" onchange="renderPlan()"></select>
+          <select id="plSubj" onchange="renderPlan()"></select>
+          <select id="plView" onchange="renderPlan()"><option value="1">ត្រីមាសទី១ (ធ្នូ-កុម្ភៈ)</option><option value="2">ត្រីមាសទី២ (មីនា-មិថុនា)</option><option value="3">ត្រីមាសទី៣ (កក្កដា-កញ្ញា)</option><option value="Y">១ ឆ្នាំ</option></select>
+          <select id="plBase" onchange="renderPlan()"></select>
+          <button class="btn ghost" onclick="editPlanMeta()">ព័ត៌មានគ្រូ</button>
+          <button class="btn ghost" onclick="resetPlan()">កំណត់ផែនការឡើងវិញ</button>
+          <button class="btn" onclick="window.print()">បោះពុម្ព / រក្សាទុកជា PDF</button>
+        </div>
+      </div>
+      <div id="plBox"></div>
+    </div>
+
     <div id="pCard" hidden>
       <div class="off-tools">
         <div><h2>ប័ណ្ណលទ្ធផលសិក្សារបស់សិស្ស</h2><p>ជ្រើសថ្នាក់នៅរបារខាងឆ្វេង រួចជ្រើសសិស្ស ឬ "ទាំងថ្នាក់" ដើម្បីបោះពុម្ពម្នាក់ម្ខាងក្រដាសមួយសន្លឹក។ ប្រចាំខែប្រើខែនៅរបារខាងឆ្វេង។</p></div>
@@ -293,6 +310,6 @@
   </div>
 </main>
 </div>
-<script src="script.js?v=31"></script>
+<script src="script.js?v=32"></script>
 </body>
 </html>

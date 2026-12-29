@@ -835,7 +835,7 @@ function renderPlan(){
   const qn={1:'ត្រីមាសទី១',2:'ត្រីមាសទី២',3:'ត្រីមាសទី៣',Y:'១ឆ្នាំ'}[v];
   const blocks=v=='Y'?[1,2,3].map(q=>plBlock(c,j,mx,C,PL_Q[q],base,'ត្រីមាសទី'+kh(q))).join(''):plBlock(c,j,mx,C,PL_Q[v],base,'');
   box.innerHTML=`<div class="paper-page book-page plan-page">
-<div class="pl-top"><div class="pl-prov">ខេត្តកណ្ដាល<br>មន្ទីរអប់រំ យុវជន និងកីឡា<br>វិទ្យាល័យ សាន់នីវូសំរោងធំ</div><div class="pl-king">ព្រះរាជាណាចក្រកម្ពុជា<br><span>ជាតិ សាសនា ព្រះមហាក្សត្រ</span><i></i></div><div class="pl-ph"></div></div>
+<div class="pl-top"><div class="pl-prov bk-l">មន្ទីរអប់រំ យុវជន និង កីឡាខេត្តកណ្ដាល<br>ការិយាល័យអប់រំ យុវជន និង កីឡាស្រុកកៀនស្វាយ<br>វិទ្យាល័យសាន់នីវូសំរោងធំ</div><div class="pl-king">ព្រះរាជាណាចក្រកម្ពុជា<br><span>ជាតិ សាសនា ព្រះមហាក្សត្រ</span><i></i></div><div class="pl-ph"></div></div>
 <div class="doc-title"><h2>ផែនការបង្រៀនឆ្នាំសិក្សា ២០២៦-២០២៧</h2><h3>${qn} របស់គ្រូមុខវិជ្ជា ${esc(j)}</h3></div>
 <table class="pl-info"><tr><th>ឈ្មោះសាលា</th><td>វិទ្យាល័យ សាន់នីវូសំរោងធំ</td><th>ថ្នាក់ទី</th><td>${kh(c)}</td></tr>
 <tr><th>ឈ្មោះគ្រូ</th><td>${esc(m.t)}</td><th>លេខទូរស័ព្ទ</th><td>${esc(m.p)}</td></tr>
@@ -845,3 +845,17 @@ function renderPlan(){
 ${blocks}
 <div class="pl-date">ធ្វើនៅសំរោងធំ ថ្ងៃទី.......ខែ.......ឆ្នាំ........ ។</div>
 <div class="pl-sign"><div><b>បានឃើញ និងឯកភាព</b><br>នាយក/នាយករង</div><div><b>បានពិនិត្យត្រឹមត្រូវ</b><br>ប្រធានក្រុមបច្ចេកទេស${m.h?`<div class="nm">${esc(m.h)}</div>`:''}</div><div><b>រៀបចំដោយគ្រូមុខវិជ្ជា</b><div class="nm">${esc(m.t)}</div></div></div></div>`}
+
+// ===== ឈ្មោះឯកសារ PDF ពេលបោះពុម្ព (ប្រើ document.title) =====
+const BASE_TITLE=document.title;
+const PRINT_NAME={pCard:'ប័ណ្ណពិន្ទុសិស្ស',pPeriod:'លទ្ធផលមាស-ឆ្នាំ',officialSection:'តារាង A4',pBook:'សៀវភៅពិន្ទុ',pHon:'តារាងកិត្តិយស',pAbs:'បញ្ជីអវត្តមាន',pCert:'ប័ណ្ណសរសើរ',pNum:'ចំនួនសិស្សតាមពិន្ទុ',pPlan:'ផែនការបង្រៀន'};
+function printTitle(){
+  const t=typeof curTab=='undefined'?'':curTab,p=[PRINT_NAME[t]||'ប្រព័ន្ធគ្រប់គ្រងសិស្ស'];
+  const v=id=>{const e=document.getElementById(id);return e&&e.value&&e.value!='ALL'?e.value:''};
+  const add=x=>{if(x)p.push(x)};
+  if(t=='pNum'){add(v('nmClass')||'គ្រប់ថ្នាក់');add({year:'ឆ្នាំ',s1:'ឆមាស១',s2:'ឆមាស២',month:'ខែ'+(MN[(+mo()||1)-1]||'')}[v('nmType')])}
+  else if(t=='pPlan'){add(v('plClass'));add(v('plSubj'));const o=document.getElementById('plView');add(o&&o.selectedOptions[0]?o.selectedOptions[0].textContent.replace(/\s*\(.*\)/,''):'')}
+  else{add(v('filterClass'));if(['pBook','pAbs','pCard','pPeriod','officialSection'].includes(t)&&mo())add('ខែ'+MN[(+mo())-1])}
+  return p.join(' - ').replace(/[\\\/:*?"<>|]/g,'-')}
+window.addEventListener('beforeprint',()=>{document.title=printTitle()});
+window.addEventListener('afterprint',()=>{document.title=BASE_TITLE});

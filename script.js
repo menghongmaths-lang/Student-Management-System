@@ -636,7 +636,9 @@ function renderHon(){
   $('#honSub1').textContent=nm+' ថ្នាក់ទី '+kh(c);
   $('#honSub2').textContent='ឆ្នាំសិក្សា 2026-2027';
   const ord=S.filter(s=>s.cls==c).map(s=>({s,r:periodRes(s,T)})).filter(x=>x.r).sort((a,b)=>b.r.pct-a.r.pct).slice(0,5);
-  const cell=(x,i)=>x?`<div class="hn"><div class="hr">${KHD(i+1)}</div><div class="hfr"><svg viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true">${HON_ORN}</svg><b>${esc(x.s.name)}</b></div></div>`:'';
+  const stp=(x,y,r,f)=>{let p='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,R=i%2?r*.45:r;p+=(i?'L':'M')+(x+Math.cos(a)*R).toFixed(1)+' '+(y+Math.sin(a)*R).toFixed(1)}return `<path d="${p}Z" fill="${f}"/>`};
+  const HS=`<svg viewBox="0 0 170 130" aria-hidden="true"><path d="M62 76L48 118L62 108L70 120L82 86Z" fill="#E0309A"/><path d="M108 76L122 118L108 108L100 120L88 86Z" fill="#A31E70"/>${stp(85,10,9,'#D49A00')}${stp(30,38,6,'#F5D98B')}${stp(140,38,6,'#F5D98B')}</svg>`;
+  const cell=(x,i)=>x?`<div class="hcd${i?'':' t1'}"><div class="hst">${HS}<div class="hmd2">${i+1}</div></div><div class="hln"></div><div class="hnm">${esc(x.s.name)}</div></div>`:'';
   $('#honBody').innerHTML=ord.length?`<div class="hboard"><div class="hrow h-r1">${cell(ord[0],0)}</div><div class="hrow">${cell(ord[1],1)}${cell(ord[2],2)}</div><div class="hrow">${cell(ord[3],3)}${cell(ord[4],4)}</div></div>`:'<p class="empty">មិនទាន់មានពិន្ទុសម្រាប់ជ្រើសសិស្សពូកែ</p>';}
 
 

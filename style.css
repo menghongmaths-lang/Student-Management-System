@@ -1706,7 +1706,7 @@ table.pl-info td b.pk{color:var(--pk)}
 }
 
 /* ===== សិទ្ធគ្រូ / គ្រប់គ្រងគ្រូ ===== */
-body[data-role="homeroom"] .adm-only,body[data-role="subject"] .adm-only{display:none!important}
+body:not([data-role="admin"]) .adm-only{display:none!important}
 .who-me{font-size:13px;font-weight:600;color:#0C2A5B;background:#EAF2FF;border:1px solid #CFE0F7;padding:6px 12px;border-radius:999px;margin-right:10px}
 .who-me:empty{display:none}
 .top{gap:8px}

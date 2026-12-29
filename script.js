@@ -638,7 +638,7 @@ function renderHon(){
   const ord=S.filter(s=>s.cls==c).map(s=>({s,r:periodRes(s,T)})).filter(x=>x.r).sort((a,b)=>b.r.pct-a.r.pct).slice(0,5);
   const stp=(x,y,r,f)=>{let p='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,R=i%2?r*.45:r;p+=(i?'L':'M')+(x+Math.cos(a)*R).toFixed(1)+' '+(y+Math.sin(a)*R).toFixed(1)}return `<path d="${p}Z" fill="${f}"/>`};
   const HS=`<svg viewBox="0 0 170 130" aria-hidden="true"><path d="M62 76L48 118L62 108L70 120L82 86Z" fill="#E0309A"/><path d="M108 76L122 118L108 108L100 120L88 86Z" fill="#A31E70"/>${stp(85,10,9,'#D49A00')}${stp(30,38,6,'#F5D98B')}${stp(140,38,6,'#F5D98B')}</svg>`;
-  const cell=(x,i)=>x?`<div class="hcd${i?'':' t1'}"><div class="hst">${HS}<div class="hmd2">${i+1}</div></div><div class="hln"></div><div class="hnm">${esc(x.s.name)}</div></div>`:'';
+  const cell=(x,i)=>x?`<div class="hcd${i?'':' t1'}"><div class="hst">${HS}<div class="hmd2">${KHD(i+1)}</div></div><div class="hln"></div><div class="hnm">${esc(x.s.name)}</div></div>`:'';
   $('#honBody').innerHTML=ord.length?`<div class="hboard"><div class="hrow h-r1">${cell(ord[0],0)}</div><div class="hrow">${cell(ord[1],1)}${cell(ord[2],2)}</div><div class="hrow">${cell(ord[3],3)}${cell(ord[4],4)}</div></div>`:'<p class="empty">មិនទាន់មានពិន្ទុសម្រាប់ជ្រើសសិស្សពូកែ</p>';}
 
 
@@ -729,8 +729,8 @@ function numPage(c,T){
     ['ស្រី','ប្រុស'].forEach((sx,k)=>{
       const cnt=Array(16).fill(0);let tot=0,pass=0;
       C.filter(s=>s.sex==sx).forEach(s=>{const v=+perSc(s,T,j)||0;cnt[binOf(v)]++;tot++;if(v>=mx/2)pass++});
-      body+=`<tr>${k?'':`<td rowspan="2" class="nsub">${esc(j)}<small>(${KHD(mx)})</small></td>`}<td class="nsx">${sx}</td>${cnt.map(n=>`<td class="${n?'nz':'n0'}">${n}</td>`).join('')}<td class="ntot">${tot}</td><td class="npass">${pass}</td>${''}</tr>`})});
-  const head=`<thead><tr><th rowspan="2" class="nh1">មុខវិជ្ជា</th><th colspan="17">${per}</th><th rowspan="2" class="nt">សរុប</th><th rowspan="2" class="nt">សរុប<br>សិស្សជាប់</th><th rowspan="${nRows+2}" class="nv"><span>ចំនួនថ្នាក់រៀន ១</span></th></tr><tr><th>ភេទ</th>${NBINS.map(b=>`<th>${KHD(b)}</th>`).join('')}</tr></thead>`;
+      body+=`<tr>${k?'':`<td rowspan="2" class="nsub">${esc(j)}<small>(${mx})</small></td>`}<td class="nsx">${sx}</td>${cnt.map(n=>`<td class="${n?'nz':'n0'}">${n}</td>`).join('')}<td class="ntot">${tot}</td><td class="npass">${pass}</td>${''}</tr>`})});
+  const head=`<thead><tr><th rowspan="2" class="nh1">មុខវិជ្ជា</th><th colspan="17">${per}</th><th rowspan="2" class="nt">សរុប</th><th rowspan="2" class="nt">សរុប<br>សិស្សជាប់</th><th rowspan="${nRows+2}" class="nv"><span>ចំនួនថ្នាក់រៀន ១</span></th></tr><tr><th>ភេទ</th>${NBINS.map(b=>`<th>${b}</th>`).join('')}</tr></thead>`;
   return`<div class="paper-page book-page num-page">
 <div class="bk-top"><div class="bk-l" contenteditable="true">មន្ទីរអប់រំ យុវជន និង កីឡាខេត្តកណ្ដាល<br>ការិយាល័យអប់រំ យុវជន និង កីឡាស្រុកកៀនស្វាយ<br>វិទ្យាល័យសាន់នីវូសំរោងធំ</div><div class="bk-r">ព្រះរាជាណាចក្រកម្ពុជា<br>ជាតិ សាសនា ព្រះមហាក្សត្រ</div></div>
 <div class="doc-title"><h2>ចំនួនសិស្សតាមពិន្ទុ</h2><h3>ថ្នាក់ទី ${KHD(c)} ឆ្នាំសិក្សា ២០២៦-២០២៧</h3></div>
@@ -756,9 +756,9 @@ let _plT=null;
 const plSave=()=>{try{localStorage.setItem('planData',JSON.stringify(PLD));localStorage.setItem('planMeta',JSON.stringify(PLM))}catch(e){}clearTimeout(_plT);_plT=setTimeout(()=>{pushPlan();pushSetting('planMeta',PLM)},600)};
 const plKey=(c,j)=>c+'|'+j;
 function plPts(mx){
-  const f=v=>KHD(Math.round(v*10)/10),out=[];
+  const f=v=>kh(Math.round(v*10)/10),out=[];
   GRADES.forEach((g,i)=>{const L=g[0],min=g[1]*mx/100;
-    out.push(`<span class="lvc"><b class="g${L}c">${L}</b>${i==GRADES.length-1?`ក្រោម ${f(GRADES[i-1][1]*mx/100)}`:`ពី ${f(min)}${i==0?`-${KHD(mx)}`:' ឡើង'}`}</span>`)});
+    out.push(`<span class="lvc"><b class="g${L}c">${L}</b>${i==GRADES.length-1?`ក្រោម ${f(GRADES[i-1][1]*mx/100)}`:`ពី ${f(min)}${i==0?`-${kh(mx)}`:' ឡើង'}`}</span>`)});
   return out.join('')}
 function plDist(C,j,mx,getter){
   const vals=C.map(s=>getter(s,j));

@@ -21,6 +21,7 @@ const OFF={'10':G10,'11-sci':col(1),'11-soc':col(2),'12-sci':col(3),'12-soc':col
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const kh=n=>String(n);
+const KHD=n=>String(n).replace(/\d/g,d=>'០១២៣៤៥៦៧៨៩'[d]);
 const f1=v=>Math.round(v*10)/10;
 const coef=mx=>Math.round(mx/50*100)/100;
 const grade=v=>v==null?'-':GRADES.find(g=>v>=g[1])[0];
@@ -627,7 +628,6 @@ const HON_ORN=(()=>{let o='';const P=(t,y1)=>{const u=1-t,x=u*u*15+2*u*t*200+t*t
     o+=`<path d="M170 ${50+dir*30.5} Q200 ${50+dir*38} 230 ${50+dir*30.5}" fill="none" stroke="#6FA55E" stroke-width="1.4"/><circle cx="200" cy="${50+dir*37}" r="2.4" fill="#6FA55E"/>`});
   [[10,50,0],[390,50,180]].forEach(([x,y,r])=>{o+=`<ellipse cx="${x+(r?-9:9)}" cy="${y}" rx="11" ry="2.6" fill="#6FA55E" opacity=".85" transform="rotate(${r?5:-5} ${x} ${y})"/>`});
   return o})();
-const KHD=n=>String(n).replace(/\d/g,d=>'០១២៣៤៥៦៧៨៩'[d]);
 function renderHon(){
   const c=cls(),ok=c!='ALL',T=$('#honType').value;
   $('#honEmpty').hidden=ok;$('#honPaper').hidden=!ok;

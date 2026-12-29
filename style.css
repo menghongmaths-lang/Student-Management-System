@@ -1734,3 +1734,12 @@ input.num:disabled{background:#EEF1F6;color:#9AA5B8;cursor:not-allowed;border-st
 .us-act-c{white-space:nowrap}
 .us-form input[type=checkbox]{width:18px;height:18px;accent-color:#F97316;padding:0}
 .us-form label.us-act{white-space:nowrap;gap:8px}
+
+.us-b{padding:6px 13px;border-radius:999px;border:1.5px solid #CFE0F7;background:#fff;color:#33415C;font-size:13.5px;cursor:pointer;font-family:inherit}
+.us-b:hover{border-color:#F97316}
+.us-b.on{background:#F97316;border-color:#F97316;color:#fff;font-weight:700}
+.us-sec small{font-weight:500;color:#5B6B86}
+.us-teach{border:1.5px dashed #CFE0F7;border-radius:14px;padding:12px 14px;margin:10px 0;background:#F7FAFF}
+.us-th{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.us-lab{font-size:13px;font-weight:700;color:#0C2A5B;margin:8px 0 5px}
+.us-det div{margin:2px 0;font-size:13.5px}

@@ -185,7 +185,7 @@ function renderGrid(){
 
   $('#scHead').innerHTML=`<tr><th>#</th><th>ឈ្មោះ</th><th>ថ្នាក់</th>${L.map(([j,mx])=>`<th>${esc(j)}<br><small>/${mx} · ×${coef(mx)}</small></th>`).join('')}<th>សរុប</th></tr>`;
   const none=CLASSES.some(c=>kOf(c)==lv)?'មិនមានសិស្សក្នុងកម្រិតនេះ':'មិនមានថ្នាក់ណាក្នុងកម្រិតនេះ — សូមកំណត់ឆាក់នៅខាងលើ';
-  $('#scBody').innerHTML=C.length?C.map((s,i)=>{const o=sc(s.id);return`<tr><td>${i+1}</td><td>${esc(s.name)}</td><td>${s.cls}</td>${L.map(([j,mx],k)=>`<td><input class="num" type="number" min="0" max="${mx}" value="${o[j]??''}" onchange="setScore(${s.id},${k},this)" ${canSub(j)?'':'disabled title="មិនមែនមុខវិជ្ជារបស់អ្នក"'}></td>`).join('')}<td id="av${s.id}">${tot(s)}</td></tr>`}).join(''):`<tr><td colspan="${L.length+4}" class="empty">${none}</td></tr>`;
+  $('#scBody').innerHTML=C.length?C.map((s,i)=>{const o=sc(s.id);return`<tr><td>${i+1}</td><td>${esc(s.name)}</td><td>${s.cls}</td>${L.map(([j,mx],k)=>`<td><input class="num" type="number" min="0" max="${mx}" value="${o[j]??''}" onchange="setScore(${s.id},${k},this)" ${canSub(j,s.cls)?'':'disabled title="មិនមែនមុខវិជ្ជា/ថ្នាក់របស់អ្នក"'}></td>`).join('')}<td id="av${s.id}">${tot(s)}</td></tr>`}).join(''):`<tr><td colspan="${L.length+4}" class="empty">${none}</td></tr>`;
   syncTopScroll();
 }
 
@@ -273,7 +273,7 @@ async function pushSubjectOrderToSupabase() {
   }
 }
 
-function setScore(id,k,el){const [j,mx]=subsG(lv)[k];if(!canSub(j)){el.value=(sc(id)[j]??'');return permDenied({message:'subject'})}const o=((SC[id]??={})[mo()]??={});
+function setScore(id,k,el){const [j,mx]=subsG(lv)[k];const _s=S.find(x=>x.id==id);if(!canSub(j,_s&&_s.cls)){el.value=(sc(id)[j]??'');return permDenied({message:'subject'})}const o=((SC[id]??={})[mo()]??={});
   if(el.value==='')delete o[j];else{o[j]=Math.min(mx,Math.max(0,Math.round(+el.value*10)/10));el.value=o[j]}
   save('scores', id);$('#av'+id).innerHTML=tot(S.find(s=>s.id==id));renderRest()}
 function addSubject(){if(!isAdmin())return;const g=lv;
@@ -284,9 +284,9 @@ function rmSubject(k){if(!isAdmin())return;const g=lv,L=SUBJ[g]??=cp(OFF[g]||[])
 function renderAt(){const C=inCls(),d=$('#atDay').value,c={P:0,E:0,L:0,X:0,N:0};
   C.forEach(s=>c[(AT[s.id]||{})[d]||'N']++);
   $('#atStats').innerHTML=`<span class="chip">មក ${c.P}</span><span class="chip">មានច្បាប់ ${c.E}</span><span class="chip">យឺត ${c.L}</span><span class="chip">អត់ច្បាប់ ${c.X}</span><span class="chip">មិនទាន់កត់ត្រា ${c.N}</span>`;
-  $('#atBody').innerHTML=C.length?C.map((s,i)=>{const a=attMonth(s.id),v=(AT[s.id]||{})[d];return`<tr><td>${i+1}</td><td><div class="who"><i class="av ${s.sex=='ស្រី'?'f':'m'}">${esc([...s.name.trim()][0]||'?')}</i>${esc(s.name)}</div></td><td><span class="seg">${Object.keys(NAME).map(k=>`<button class="${k} ${v==k?'on':''}" onclick="setAt(${s.id},'${k}')">${NAME[k]}</button>`).join('')}</span></td><td>មក ${a.P} · ច្បាប់ ${a.E} · យឺត ${a.L} · អត់ច្បាប់ ${a.X}</td></tr>`}).join(''):'<tr><td colspan="4" class="empty">មិនមានសិស្សក្នុងថ្នាក់នេះ</td></tr>'}
-function setAt(id,v){const d=$('#atDay').value;if(!d)return;if(!canAtt())return permDenied({message:'att'});const o=AT[id]??={};if(o[d]==v)delete o[d];else o[d]=v;save('attendance', id);renderAt();renderRest()}
-function allPresent(){const d=$('#atDay').value;if(!d)return;if(!canAtt())return permDenied({message:'att'});inCls().forEach(s=>{ (AT[s.id]??={})[d]='P'; save('attendance', s.id); });renderAt();renderRest()}
+  $('#atBody').innerHTML=C.length?C.map((s,i)=>{const a=attMonth(s.id),v=(AT[s.id]||{})[d];return`<tr><td>${i+1}</td><td><div class="who"><i class="av ${s.sex=='ស្រី'?'f':'m'}">${esc([...s.name.trim()][0]||'?')}</i>${esc(s.name)}</div></td><td><span class="seg">${Object.keys(NAME).map(k=>`<button class="${k} ${v==k?'on':''}" onclick="setAt(${s.id},'${k}')" ${canAtt(s.cls)?'':'disabled'}>${NAME[k]}</button>`).join('')}</span></td><td>មក ${a.P} · ច្បាប់ ${a.E} · យឺត ${a.L} · អត់ច្បាប់ ${a.X}</td></tr>`}).join(''):'<tr><td colspan="4" class="empty">មិនមានសិស្សក្នុងថ្នាក់នេះ</td></tr>'}
+function setAt(id,v){const d=$('#atDay').value;if(!d)return;const _s=S.find(x=>x.id==id);if(!canAtt(_s&&_s.cls))return permDenied({message:'att'});const o=AT[id]??={};if(o[d]==v)delete o[d];else o[d]=v;save('attendance', id);renderAt();renderRest()}
+function allPresent(){const d=$('#atDay').value;if(!d)return;inCls().filter(s=>canAtt(s.cls)).forEach(s=>{ (AT[s.id]??={})[d]='P'; save('attendance', s.id); });renderAt();renderRest()}
 
 function renderOfficial(C,R){
   const g=G(),L=g?subsG(g):null;let mx='';
@@ -889,12 +889,21 @@ async function loadSettings(){
 // ===== សិទ្ធគ្រូតាមតួនាទី (admin / homeroom / subject) =====
 // ចំណាំ: ការលាក់ប៊ូតុងគ្រាន់តែជួយអ្នកប្រើ។ ការការពារពិតប្រាកដគឺ RLS + trigger ក្នុង Supabase (teacher-roles.sql)
 var PERM=null,PLS={},_pdT=0,_pdS=0,US=[],usEditing=null,_idleT=null,_idleOn=false,_idleLast=0,IDLE_MIN=30;
-const ROLE_KH={admin:'អ្នកគ្រប់គ្រង',homeroom:'គ្រូបន្ទុកថ្នាក់',subject:'គ្រូមុខវិជ្ជា'};
+const ROLE_KH={admin:'អ្នកគ្រប់គ្រង',teacher:'គ្រូ'};
+function normPerm(d){      // ទទួលទាំងទម្រង់ចាស់ (homeroom/subject) និងថ្មី
+  d=Object.assign({},d);d.homeroom=d.homeroom||[];d.teach=d.teach||[];
+  if(d.role=='homeroom'){d.homeroom=d.classes||[];d.role='teacher'}
+  else if(d.role=='subject'){d.teach=[{classes:d.classes||[],subjects:d.subjects||[]}];d.role='teacher'}
+  return d}
 function isAdmin(){return !PERM||PERM.role=='admin'}
 function isRestricted(){return !!PERM&&PERM.role!='admin'}
-function clsList(){return isRestricted()?CLASSES.filter(c=>(PERM.classes||[]).includes(c)):CLASSES}
-function canSub(j){return !PERM||PERM.role!='subject'||(PERM.subjects||[]).includes(j)}
-function canAtt(){return !PERM||PERM.role=='admin'||PERM.role=='homeroom'}
+function myClasses(){const s=new Set(PERM.homeroom||[]);(PERM.teach||[]).forEach(e=>(e.classes||[]).forEach(c=>s.add(c)));return s}
+function clsList(){return isRestricted()?CLASSES.filter(c=>myClasses().has(c)):CLASSES}
+function canSub(j,c){return !PERM||PERM.role=='admin'||(PERM.homeroom||[]).includes(c)||(PERM.teach||[]).some(e=>(e.classes||[]).includes(c)&&(e.subjects||[]).includes(j))}
+function canAtt(c){return !PERM||PERM.role=='admin'||(c===undefined?(PERM.homeroom||[]).length>0:(PERM.homeroom||[]).includes(c))}
+function roleText(p){
+  if(p.role=='admin')return 'អ្នកគ្រប់គ្រង';
+  const a=[];if((p.homeroom||[]).length)a.push('បន្ទុកថ្នាក់');if((p.teach||[]).length)a.push('គ្រូមុខវិជ្ជា');return a.join(' + ')||'គ្រូ'}
 function permDenied(e){
   const n=Date.now();
   if(n-_pdT>3000){_pdT=n;plToast('គ្មានសិទ្ធកែទិន្នន័យនេះ — ការកែមិនត្រូវបានរក្សាទុកទេ')}
@@ -908,20 +917,20 @@ async function loadPerms(){
     if(error){
       if(['42P01','PGRST205','PGRST200'].includes(error.code)||/user_perms/.test(error.message||'')){
         console.warn('user_perms មិនទាន់មាន — ដំណើរការ teacher-roles.sql',error);
-        PERM={role:'admin',legacy:true,classes:[],subjects:[],email:user.email};return true}
+        PERM={role:'admin',legacy:true,homeroom:[],teach:[],email:user.email};return true}
       throw error}
     if(!data||!data.active)throw new Error('no-perm');
-    PERM=data;return true;
+    PERM=normPerm(data);return true;
   }catch(e){
     PERM=null;$('#npMail').textContent=(user&&user.email)||'';
     document.querySelector('.app').hidden=true;$('#noPerm').hidden=false;return false}}
 
 function applyPerms(){
   const r=PERM.role;document.body.dataset.role=r;
-  const hide=[];if(r!='admin')hide.push('pStu');if(r=='subject')hide.push('pAt','pAbs');
+  const hide=[];if(r!='admin')hide.push('pStu');if(!canAtt())hide.push('pAt','pAbs');
   $('#navUsers').hidden=!(r=='admin'&&!PERM.legacy);
   document.querySelectorAll('#tabs button').forEach(b=>{if(hide.includes(b.dataset.t))b.hidden=true});
-  $('#whoAmI').textContent=PERM.legacy?'':((PERM.full_name||PERM.email||'')+' · '+ROLE_KH[r]);
+  $('#whoAmI').textContent=PERM.legacy?'':((PERM.full_name||PERM.email||'')+' · '+roleText(PERM));
   if(isRestricted()){
     S=[];SC={};AT={};saveLocal();            // លុបទិន្នន័យចាស់ក្នុង browser (ក្រែងមាន admin ធ្លាប់ប្រើ)
     const o=clsList().map(c=>`<option>${c}</option>`).join('');
@@ -953,43 +962,62 @@ async function pushPlan(){
 
 // ----- tab គ្រប់គ្រងគ្រូ (admin) -----
 function allSubjNames(){const seen=new Set(),L=[];[OFF,SUBJ].forEach(M=>Object.values(M).forEach(a=>(a||[]).forEach(x=>{if(!seen.has(x[0])){seen.add(x[0]);L.push(x[0])}})));return L}
+var USF=null,USUBJ=[];
 function usForm(u){
-  usEditing=u||null;
-  const d=u||{role:'subject',classes:[],subjects:[],active:true,email:'',full_name:''};
-  const chips=(arr,sel,cl)=>arr.map(x=>`<label class="us-chip"><input type="checkbox" class="${cl}" value="${esc(x)}" ${sel.includes(x)?'checked':''}><span>${esc(x)}</span></label>`).join('');
-  $('#usForm').innerHTML=`<div class="lhead"><h2>${u?'កែសិទ្ធគ្រូ':'បន្ថែមគ្រូ'}</h2></div>
+  usEditing=u?u.user_id:null;
+  const d=u?normPerm(u):{role:'teacher',homeroom:[],teach:[],active:true,email:'',full_name:''};
+  USF={email:d.email||'',name:d.full_name||'',admin:d.role=='admin',active:d.active!==false,homeroom:[...(d.homeroom||[])],
+       teach:(d.teach||[]).map(e=>({classes:[...(e.classes||[])],subjects:[...(e.subjects||[])]})),edit:!!u};
+  usDraw()}
+function usSync(){const e=$('#usEmail');if(!e)return;USF.email=e.value.trim();USF.name=$('#usName').value;USF.active=$('#usActive').checked;USF.admin=$('#usAdm').checked}
+function usTog(w,i,v){usSync();
+  const t=(arr,x)=>{const k=arr.indexOf(x);k<0?arr.push(x):arr.splice(k,1)};
+  if(w=='hr')t(USF.homeroom,CLASSES[v]);else if(w=='tc')t(USF.teach[i].classes,CLASSES[v]);else if(w=='ts')t(USF.teach[i].subjects,USUBJ[v]);
+  usDraw()}
+function usAddT(){usSync();USF.teach.push({classes:[],subjects:[]});usDraw()}
+function usRmT(i){usSync();USF.teach.splice(i,1);usDraw()}
+function usDraw(){
+  USUBJ=allSubjNames();
+  const F=USF,chip=(on,h,t)=>`<button type="button" class="us-b ${on?'on':''}" onclick="${h}">${esc(t)}</button>`;
+  const teach=F.teach.map((e,i)=>`<div class="us-teach"><div class="us-th"><b>មុខវិជ្ជាបង្រៀន #${i+1}</b><button type="button" class="btn ghost" onclick="usRmT(${i})">លុបជួរនេះ</button></div>
+    <div class="us-lab">ថ្នាក់</div><div class="us-chips">${CLASSES.map((c,k)=>chip(e.classes.includes(c),`usTog('tc',${i},${k})`,c)).join('')}</div>
+    <div class="us-lab">មុខវិជ្ជា</div><div class="us-chips">${USUBJ.map((c,k)=>chip(e.subjects.includes(c),`usTog('ts',${i},${k})`,c)).join('')}</div></div>`).join('');
+  $('#usForm').innerHTML=`<div class="lhead"><h2>${F.edit?'កែសិទ្ធគ្រូ':'បន្ថែមគ្រូ'}</h2></div>
   <div class="us-grid">
-    <label>អ៊ីមែល (ដូចក្នុង Authentication)<input id="usEmail" type="email" value="${esc(d.email)}" ${u?'readonly':''} placeholder="teacher@example.com"></label>
-    <label>ឈ្មោះគ្រូ<input id="usName" value="${esc(d.full_name||'')}" placeholder="ឈ្មោះពេញ"></label>
-    <label>តួនាទី<select id="usRole" onchange="usRoleChg()">${Object.keys(ROLE_KH).map(k=>`<option value="${k}" ${d.role==k?'selected':''}>${ROLE_KH[k]}</option>`).join('')}</select></label>
-    <label class="us-act"><input type="checkbox" id="usActive" ${d.active?'checked':''}> អាចចូលប្រើបាន</label>
-  </div>
-  <div id="usClsBox" class="us-sec"><b>ថ្នាក់ដែលទទួលខុសត្រូវ</b><div class="us-chips">${chips(CLASSES,d.classes||[],'usC')}</div></div>
-  <div id="usSubBox" class="us-sec"><b>មុខវិជ្ជាដែលអាចវាយពិន្ទុ</b><div class="us-chips">${chips(allSubjNames(),d.subjects||[],'usS')}</div></div>
-  <p class="us-hint" id="usHint"></p>
-  <div class="tools"><button class="btn" onclick="usSave()">រក្សាទុក</button><button class="btn ghost" onclick="usForm()">សម្អាត / បន្ថែមថ្មី</button></div>`;
-  usRoleChg()}
-function usRoleChg(){
-  const r=$('#usRole').value;
-  $('#usClsBox').hidden=r=='admin';$('#usSubBox').hidden=r!='subject';
-  $('#usHint').textContent={admin:'អ្នកគ្រប់គ្រង៖ ធ្វើបានគ្រប់យ៉ាង រួមទាំងគ្រប់គ្រងគ្រូ។',homeroom:'គ្រូបន្ទុកថ្នាក់៖ មើល/វាយពិន្ទុគ្រប់មុខវិជ្ជា និងកត់វត្តមាន តែក្នុងថ្នាក់ដែលបានជ្រើស។',subject:'គ្រូមុខវិជ្ជា៖ វាយពិន្ទុបានតែមុខវិជ្ជា និងថ្នាក់ដែលបានជ្រើស (មើលបានតែសិស្សក្នុងថ្នាក់នោះ)។'}[r]}
+    <label>អ៊ីមែល (ដូចក្នុង Authentication)<input id="usEmail" type="email" value="${esc(F.email)}" ${F.edit?'readonly':''} placeholder="teacher@example.com"></label>
+    <label>ឈ្មោះគ្រូ<input id="usName" value="${esc(F.name)}" placeholder="ឈ្មោះពេញ"></label>
+    <label class="us-act"><input type="checkbox" id="usActive" ${F.active?'checked':''}> អាចចូលប្រើបាន</label>
+    <label class="us-act"><input type="checkbox" id="usAdm" ${F.admin?'checked':''} onchange="usSync();usDraw()"> អ្នកគ្រប់គ្រង (admin)</label>
+  </div>`+(F.admin?`<p class="us-hint">អ្នកគ្រប់គ្រង៖ ធ្វើបានគ្រប់យ៉ាង រួមទាំងគ្រប់គ្រងគ្រូ។ មិនបាច់ជ្រើសថ្នាក់ ឬមុខវិជ្ជាទេ។</p>`:`
+  <div class="us-sec"><b>១. គ្រូបន្ទុកថ្នាក់ <small>(វាយពិន្ទុគ្រប់មុខវិជ្ជា + កត់វត្តមាន)</small></b>
+    <div class="us-chips">${CLASSES.map((c,k)=>chip(F.homeroom.includes(c),`usTog('hr',0,${k})`,c)).join('')}</div></div>
+  <div class="us-sec"><b>២. គ្រូមុខវិជ្ជា <small>(វាយបានតែមុខវិជ្ជាក្នុងថ្នាក់ដែលជ្រើស · អាចបន្ថែមច្រើនជួរ)</small></b>${teach}
+    <button type="button" class="btn ghost" onclick="usAddT()">+ បន្ថែមមុខវិជ្ជាបង្រៀន</button></div>
+  <p class="us-hint">គ្រូម្នាក់អាចមានទាំង «១» និង «២» ក្នុងពេលតែមួយ។ ឧ. បន្ទុកថ្នាក់ 12A ហើយបង្រៀនគណិតវិទ្យា 11A, 11B។</p>`)+`
+  <div class="tools"><button class="btn" onclick="usSave()">រក្សាទុក</button><button class="btn ghost" onclick="usForm()">សម្អាត / បន្ថែមថ្មី</button></div>`}
 async function renderUsers(){
   if(!isAdmin())return;
-  if(PERM&&PERM.legacy){$('#usForm').innerHTML='<p class="empty">សូមដំណើរការ <b>teacher-roles.sql</b> ក្នុង Supabase ជាមុន រួច refresh ទំព័រ។</p>';$('#usBody').innerHTML='';return}
-  if(!$('#usForm').innerHTML.trim())usForm();
+  if(PERM&&PERM.legacy){$('#usForm').innerHTML='<p class="empty">សូមដំណើរការ <b>teacher-roles.sql</b> និង <b>teacher-roles-v2.sql</b> ក្នុង Supabase ជាមុន រួច refresh ទំព័រ។</p>';$('#usBody').innerHTML='';return}
+  if(!USF)usForm();
   const {data,error}=await _supabase.from('user_perms').select('*').order('role').order('email');
-  if(error){$('#usBody').innerHTML='<tr><td colspan="7" class="empty">អានបញ្ជីមិនបាន</td></tr>';return}
-  US=data||[];
-  $('#usBody').innerHTML=US.length?US.map((u,i)=>`<tr><td>${i+1}</td><td><b>${esc(u.full_name||'—')}</b><br><small>${esc(u.email)}</small></td><td><span class="role-pill r-${u.role}">${ROLE_KH[u.role]}</span></td><td>${u.role=='admin'?'ទាំងអស់':esc((u.classes||[]).join(', ')||'—')}</td><td>${u.role=='subject'?esc((u.subjects||[]).join(', ')||'—'):(u.role=='admin'?'ទាំងអស់':'គ្រប់មុខវិជ្ជា')}</td><td>${u.active?'<span class="st-on">ប្រើបាន</span>':'<span class="st-off">បានបិទ</span>'}</td><td class="us-act-c"><button class="btn ghost" onclick="usEdit(${i})">កែ</button> <button class="btn ghost" onclick="usDel(${i})">លុប</button></td></tr>`).join(''):'<tr><td colspan="7" class="empty">មិនទាន់មានគ្រូ</td></tr>'}
+  if(error){$('#usBody').innerHTML='<tr><td colspan="6" class="empty">អានបញ្ជីមិនបាន</td></tr>';return}
+  US=(data||[]).map(normPerm).map((u,i)=>Object.assign(u,{user_id:data[i].user_id}));
+  const det=u=>{if(u.role=='admin')return 'គ្រប់យ៉ាង';const a=[];
+    if(u.homeroom.length)a.push('<div><b>បន្ទុកថ្នាក់៖</b> '+esc(u.homeroom.join(', '))+'</div>');
+    u.teach.forEach(e=>a.push('<div><b>បង្រៀន '+esc((e.classes||[]).join(', '))+'៖</b> '+esc((e.subjects||[]).join(', '))+'</div>'));
+    return a.join('')||'—'};
+  const pill=u=>u.role=='admin'?'<span class="role-pill r-admin">អ្នកគ្រប់គ្រង</span>':(u.homeroom.length?'<span class="role-pill r-homeroom">បន្ទុកថ្នាក់</span> ':'')+(u.teach.length?'<span class="role-pill r-subject">គ្រូមុខវិជ្ជា</span>':'');
+  $('#usBody').innerHTML=US.length?US.map((u,i)=>`<tr><td>${i+1}</td><td><b>${esc(u.full_name||'—')}</b><br><small>${esc(u.email)}</small></td><td>${pill(u)}</td><td class="us-det">${det(u)}</td><td>${u.active?'<span class="st-on">ប្រើបាន</span>':'<span class="st-off">បានបិទ</span>'}</td><td class="us-act-c"><button class="btn ghost" onclick="usEdit(${i})">កែ</button> <button class="btn ghost" onclick="usDel(${i})">លុប</button></td></tr>`).join(''):'<tr><td colspan="6" class="empty">មិនទាន់មានគ្រូ</td></tr>'}
 function usEdit(i){usForm(US[i]);$('#usForm').scrollIntoView({behavior:'smooth',block:'center'})}
 async function usSave(){
-  const email=$('#usEmail').value.trim(),role=$('#usRole').value;
-  const cl=[...document.querySelectorAll('.usC:checked')].map(x=>x.value),sb=[...document.querySelectorAll('.usS:checked')].map(x=>x.value);
-  if(!email)return plToast('សូមបញ្ចូលអ៊ីមែល');
-  if(role!='admin'&&!cl.length)return plToast('សូមជ្រើសរើសយ៉ាងហោចណាស់ ១ ថ្នាក់');
-  if(role=='subject'&&!sb.length)return plToast('សូមជ្រើសរើសយ៉ាងហោចណាស់ ១ មុខវិជ្ជា');
-  const {error}=await _supabase.rpc('admin_set_perm',{p_email:email,p_name:$('#usName').value.trim(),p_role:role,
-    p_classes:role=='admin'?[]:cl,p_subjects:role=='subject'?sb:[],p_active:$('#usActive').checked});
+  usSync();const F=USF;
+  if(!F.email)return plToast('សូមបញ្ចូលអ៊ីមែល');
+  const teach=F.teach.filter(e=>e.classes.length||e.subjects.length);
+  if(!F.admin){
+    if(teach.some(e=>!e.classes.length||!e.subjects.length))return plToast('ជួរមុខវិជ្ជាបង្រៀននីមួយៗត្រូវមានទាំងថ្នាក់ និងមុខវិជ្ជា');
+    if(!F.homeroom.length&&!teach.length)return plToast('សូមកំណត់យ៉ាងហោចណាស់ ១ សិទ្ធ (បន្ទុកថ្នាក់ ឬមុខវិជ្ជា)')}
+  const {error}=await _supabase.rpc('admin_set_perm',{p_email:F.email,p_name:F.name.trim(),p_admin:F.admin,
+    p_homeroom:F.admin?[]:F.homeroom,p_teach:F.admin?[]:teach,p_active:F.active});
   if(error)return alert('រក្សាទុកមិនបាន៖ '+error.message);
   plToast('បានរក្សាទុកសិទ្ធ');usForm();renderUsers()}
 async function usDel(i){

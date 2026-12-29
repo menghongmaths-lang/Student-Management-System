@@ -36,12 +36,12 @@ async function syncFromSupabase() {
   document.body.classList.add('syncing');
   try {
     const { data: dbStudents, error: errS } = await _supabase.from('students').select('*').order('id', { ascending: true });
-    if (!errS && dbStudents && dbStudents.length > 0) {
+    if (!errS && dbStudents && (dbStudents.length > 0 || isRestricted())) {
       S = dbStudents.map(s => ({ id: s.id, name: s.name, sex: s.sex, cls: s.cls }));
     }
 
     const { data: dbScores, error: errSC } = await _supabase.from('scores_data').select('*');
-    if (!errSC && dbScores && dbScores.length > 0) {
+    if (!errSC && dbScores && (dbScores.length > 0 || isRestricted())) {
       SC = {};
       dbScores.forEach(r => {
         (SC[r.student_id] ??= {})[r.month] = r.scores || {};
@@ -49,7 +49,7 @@ async function syncFromSupabase() {
     }
 
     const { data: dbAtt, error: errAT } = await _supabase.from('attendance_data').select('*');
-    if (!errAT && dbAtt && dbAtt.length > 0) {
+    if (!errAT && dbAtt && (dbAtt.length > 0 || isRestricted())) {
       AT = {};
       dbAtt.forEach(r => {
         AT[r.student_id] = r.attendance || {};
@@ -85,9 +85,9 @@ const save=async (type, id)=>{
     await _supabase.from('attendance_data').delete().eq('student_id', id);
   } else if (type === 'scores' && id) {
     const m = mo();
-    await _supabase.from('scores_data').upsert({ student_id: id, month: m, scores: SC[id]?.[m] || {} }, { onConflict: 'student_id,month' });
+    const {error:e1}=await _supabase.from('scores_data').upsert({ student_id: id, month: m, scores: SC[id]?.[m] || {} }, { onConflict: 'student_id,month' });if(e1)permDenied(e1);
   } else if (type === 'attendance' && id) {
-    await _supabase.from('attendance_data').upsert({ student_id: id, attendance: AT[id] || {} }, { onConflict: 'student_id' });
+    const {error:e2}=await _supabase.from('attendance_data').upsert({ student_id: id, attendance: AT[id] || {} }, { onConflict: 'student_id' });if(e2)permDenied(e2);
   }
 };
 
@@ -136,7 +136,7 @@ function autoMonth(){
   const order=['11','12','01','02','03','04','05','06','07','08','09','10'];
   const last=order.filter(has).pop();
   if(last)$('#selMonth').value=last}
-function showTab(id){curTab=id;updateHeader();setTimeout(()=>{if(typeof syncTopScroll=='function')syncTopScroll();renderCert();renderNum();renderPlan()},0);['pCard','pPeriod','pDash','pStu','pSc','pAt','officialSection','pBook','pHon','pAbs','pCert','pNum','pPlan'].forEach(x=>$('#'+x).hidden=x!=id);
+function showTab(id){curTab=id;updateHeader();setTimeout(()=>{if(typeof syncTopScroll=='function')syncTopScroll();renderCert();renderNum();renderPlan()},0);['pCard','pPeriod','pDash','pStu','pSc','pAt','officialSection','pBook','pHon','pAbs','pCert','pNum','pPlan','pUsers'].forEach(x=>$('#'+x).hidden=x!=id);if(id=='pUsers')renderUsers();
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==id))}
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.t)showTab(b.dataset.t)};
 function render(){autoMonth();updateHeader();renderLv();fillSubj();renderGrid();renderAt();renderRest()}
@@ -158,12 +158,12 @@ function renderRest(){
 
 function renderLv(){
   $('#lvTabs').innerHTML=LV.map(([k,n])=>`<button class="${k==lv?'on':''}" onclick="setLv('${k}')">${n}</button>`).join('');
-  const cs=CLASSES.filter(c=>kOf(c)==lv),v=$('#scClass').value;
+  const cs=clsList().filter(c=>kOf(c)==lv),v=$('#scClass').value;
   $('#scClass').innerHTML='<option value="ALL">គ្រប់ថ្នាក់ក្នុងកម្រិតនេះ</option>'+cs.map(c=>`<option>${c}</option>`).join('');
   $('#scClass').value=cs.includes(v)?v:'ALL';
   $('#trackBox').innerHTML=CLASSES.filter(c=>gOf(c)!='10').map(c=>{const t=kOf(c).endsWith('soc');return`<label>${c}<select onchange="setCT('${c}',this.value)"><option value="sci" ${t?'':'selected'}>វិទ្យាសាស្ត្រ</option><option value="soc" ${t?'selected':''}>សង្គម</option></select></label>`}).join('')}
 function setLv(k){lv=k;renderLv();renderGrid()}
-function setCT(c,v){CT[c]=v;saveLocal();render()}
+function setCT(c,v){if(!isAdmin())return;CT[c]=v;saveLocal();render()}
 
 // ===== មុខងារ DRAG & DROP ចាប់អូសមុខវិជ្ជា និង SYNC គ្រប់ថ្នាក់ ( GLOBAL ORDER SYNC ) =====
 function renderGrid(){
@@ -185,7 +185,7 @@ function renderGrid(){
 
   $('#scHead').innerHTML=`<tr><th>#</th><th>ឈ្មោះ</th><th>ថ្នាក់</th>${L.map(([j,mx])=>`<th>${esc(j)}<br><small>/${mx} · ×${coef(mx)}</small></th>`).join('')}<th>សរុប</th></tr>`;
   const none=CLASSES.some(c=>kOf(c)==lv)?'មិនមានសិស្សក្នុងកម្រិតនេះ':'មិនមានថ្នាក់ណាក្នុងកម្រិតនេះ — សូមកំណត់ឆាក់នៅខាងលើ';
-  $('#scBody').innerHTML=C.length?C.map((s,i)=>{const o=sc(s.id);return`<tr><td>${i+1}</td><td>${esc(s.name)}</td><td>${s.cls}</td>${L.map(([j,mx],k)=>`<td><input class="num" type="number" min="0" max="${mx}" value="${o[j]??''}" onchange="setScore(${s.id},${k},this)"></td>`).join('')}<td id="av${s.id}">${tot(s)}</td></tr>`}).join(''):`<tr><td colspan="${L.length+4}" class="empty">${none}</td></tr>`;
+  $('#scBody').innerHTML=C.length?C.map((s,i)=>{const o=sc(s.id);return`<tr><td>${i+1}</td><td>${esc(s.name)}</td><td>${s.cls}</td>${L.map(([j,mx],k)=>`<td><input class="num" type="number" min="0" max="${mx}" value="${o[j]??''}" onchange="setScore(${s.id},${k},this)" ${canSub(j)?'':'disabled title="មិនមែនមុខវិជ្ជារបស់អ្នក"'}></td>`).join('')}<td id="av${s.id}">${tot(s)}</td></tr>`}).join(''):`<tr><td colspan="${L.length+4}" class="empty">${none}</td></tr>`;
   syncTopScroll();
 }
 
@@ -215,6 +215,7 @@ function handleDragOver(e) {
 }
 
 function handleDrop(e, targetIndex) {
+  if(!isAdmin())return;
   e.preventDefault();
   if (draggedIndex === null || draggedIndex === targetIndex) return;
 
@@ -249,6 +250,7 @@ function applyGlobalSubjectOrder(masterOrderList) {
 
 // ===== FUNCTION បញ្ជូន POSITION ទៅ SUPABASE សម្រាប់គ្រប់ថ្នាក់ =====
 async function pushSubjectOrderToSupabase() {
+  if(!isAdmin())return;
   try {
     const masterList = subsG(lv);
     const records = [];
@@ -271,20 +273,20 @@ async function pushSubjectOrderToSupabase() {
   }
 }
 
-function setScore(id,k,el){const [j,mx]=subsG(lv)[k],o=((SC[id]??={})[mo()]??={});
+function setScore(id,k,el){const [j,mx]=subsG(lv)[k];if(!canSub(j)){el.value=(sc(id)[j]??'');return permDenied({message:'subject'})}const o=((SC[id]??={})[mo()]??={});
   if(el.value==='')delete o[j];else{o[j]=Math.min(mx,Math.max(0,Math.round(+el.value*10)/10));el.value=o[j]}
   save('scores', id);$('#av'+id).innerHTML=tot(S.find(s=>s.id==id));renderRest()}
-function addSubject(){const g=lv;
+function addSubject(){if(!isAdmin())return;const g=lv;
   const v=$('#newSubj').value.trim(),mx=+$('#newMax').value;if(!v||!(mx>0))return alert('សូមបញ្ចូលឈ្មោះ និងពិន្ទុអតិបរមា');
   const L=SUBJ[g]??=cp(OFF[g]||[]);if(L.some(x=>x[0]==v))return;L.push([v,mx]);$('#newSubj').value='';$('#newMax').value='';saveLocal();render();pushSubjectOrderToSupabase();}
-function rmSubject(k){const g=lv,L=SUBJ[g]??=cp(OFF[g]||[]);if(!confirm('លុបមុខវិជ្ជា "'+L[k][0]+'" ចេញពី '+LV.find(x=>x[0]==g)[1]+'?'))return;L.splice(k,1);saveLocal();render();pushSubjectOrderToSupabase();}
+function rmSubject(k){if(!isAdmin())return;const g=lv,L=SUBJ[g]??=cp(OFF[g]||[]);if(!confirm('លុបមុខវិជ្ជា "'+L[k][0]+'" ចេញពី '+LV.find(x=>x[0]==g)[1]+'?'))return;L.splice(k,1);saveLocal();render();pushSubjectOrderToSupabase();}
 
 function renderAt(){const C=inCls(),d=$('#atDay').value,c={P:0,E:0,L:0,X:0,N:0};
   C.forEach(s=>c[(AT[s.id]||{})[d]||'N']++);
   $('#atStats').innerHTML=`<span class="chip">មក ${c.P}</span><span class="chip">មានច្បាប់ ${c.E}</span><span class="chip">យឺត ${c.L}</span><span class="chip">អត់ច្បាប់ ${c.X}</span><span class="chip">មិនទាន់កត់ត្រា ${c.N}</span>`;
   $('#atBody').innerHTML=C.length?C.map((s,i)=>{const a=attMonth(s.id),v=(AT[s.id]||{})[d];return`<tr><td>${i+1}</td><td><div class="who"><i class="av ${s.sex=='ស្រី'?'f':'m'}">${esc([...s.name.trim()][0]||'?')}</i>${esc(s.name)}</div></td><td><span class="seg">${Object.keys(NAME).map(k=>`<button class="${k} ${v==k?'on':''}" onclick="setAt(${s.id},'${k}')">${NAME[k]}</button>`).join('')}</span></td><td>មក ${a.P} · ច្បាប់ ${a.E} · យឺត ${a.L} · អត់ច្បាប់ ${a.X}</td></tr>`}).join(''):'<tr><td colspan="4" class="empty">មិនមានសិស្សក្នុងថ្នាក់នេះ</td></tr>'}
-function setAt(id,v){const d=$('#atDay').value;if(!d)return;const o=AT[id]??={};if(o[d]==v)delete o[d];else o[d]=v;save('attendance', id);renderAt();renderRest()}
-function allPresent(){const d=$('#atDay').value;if(!d)return;inCls().forEach(s=>{ (AT[s.id]??={})[d]='P'; save('attendance', s.id); });renderAt();renderRest()}
+function setAt(id,v){const d=$('#atDay').value;if(!d)return;if(!canAtt())return permDenied({message:'att'});const o=AT[id]??={};if(o[d]==v)delete o[d];else o[d]=v;save('attendance', id);renderAt();renderRest()}
+function allPresent(){const d=$('#atDay').value;if(!d)return;if(!canAtt())return permDenied({message:'att'});inCls().forEach(s=>{ (AT[s.id]??={})[d]='P'; save('attendance', s.id); });renderAt();renderRest()}
 
 function renderOfficial(C,R){
   const g=G(),L=g?subsG(g):null;let mx='';
@@ -588,7 +590,7 @@ async function pushAllToSupabase(isManual = false) {
 // ===== 9. LOGIN (Supabase Auth) =====
 async function startApp(){
   const {data}=await _supabase.auth.getSession();
-  if(data&&data.session){$('#login').hidden=true;document.querySelector('.app').hidden=false;syncFromSupabase().then(loadSettings)}
+  if(data&&data.session){$('#login').hidden=true;const ok=await loadPerms();if(!ok)return;document.querySelector('.app').hidden=false;applyPerms();syncFromSupabase().then(loadSettings);idleStart()}
   else{document.querySelector('.app').hidden=true;$('#login').hidden=false}
 }
 $('#loginForm').addEventListener('submit',async e=>{
@@ -599,7 +601,7 @@ $('#loginForm').addEventListener('submit',async e=>{
   $('#lgPass').value='';startApp()});
 async function logout(){
   await _supabase.auth.signOut();
-  try{localStorage.removeItem('sms4')}catch(e){}
+  try{['sms4','hrMap','planData','planMeta'].forEach(k=>localStorage.removeItem(k))}catch(e){}
   location.reload()}
 _supabase.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'){document.querySelector('.app').hidden=true;$('#login').hidden=false}});
 
@@ -676,6 +678,7 @@ const HR_TEACHER='អាន ម៉េងហុង'; // ឈ្មោះលំន�
 let HRMAP={};try{HRMAP=JSON.parse(localStorage.getItem('hrMap')||'{}')||{}}catch(e){}
 const hrOf=c=>(HRMAP[c]||'').trim()||HR_TEACHER;
 function editHR(){
+  if(!isAdmin())return plToast('មានតែអ្នកគ្រប់គ្រងទេដែលកំណត់គ្រូបន្ទុកថ្នាក់បាន');
   document.getElementById('hrModal')?.remove();
   const have=CLASSES.filter(c=>S.some(s=>s.cls==c)),L=have.length?have:CLASSES;
   const m=document.createElement('div');m.id='hrModal';m.className='hr-modal';
@@ -739,7 +742,7 @@ let PLD={},PLM={};
 try{PLD=JSON.parse(localStorage.getItem('planData')||'{}')||{}}catch(e){}
 try{PLM=JSON.parse(localStorage.getItem('planMeta')||'{}')||{}}catch(e){}
 let _plT=null;
-const plSave=()=>{try{localStorage.setItem('planData',JSON.stringify(PLD));localStorage.setItem('planMeta',JSON.stringify(PLM))}catch(e){}clearTimeout(_plT);_plT=setTimeout(()=>{pushSetting('planData',PLD);pushSetting('planMeta',PLM)},600)};
+const plSave=()=>{try{localStorage.setItem('planData',JSON.stringify(PLD));localStorage.setItem('planMeta',JSON.stringify(PLM))}catch(e){}clearTimeout(_plT);_plT=setTimeout(()=>{pushPlan();pushSetting('planMeta',PLM)},600)};
 const plKey=(c,j)=>c+'|'+j;
 function plPts(mx){
   const f=v=>kh(Math.round(v*10)/10),out=[];
@@ -874,10 +877,123 @@ async function loadSettings(){
     if(error)throw error;
     const have={};(data||[]).forEach(r=>{have[r.key]=1;
       if(r.key=='hrMap')HRMAP=r.value||{};
-      else if(r.key=='planData')PLD=r.value||{};
+      else if(r.key=='planData'){PLD=r.value||{};Object.keys(PLD).forEach(k=>{if(PLD[k]==null)delete PLD[k]});plSnap()}
       else if(r.key=='planMeta')PLM=r.value||{}});
     try{localStorage.setItem('hrMap',JSON.stringify(HRMAP));localStorage.setItem('planData',JSON.stringify(PLD));localStorage.setItem('planMeta',JSON.stringify(PLM))}catch(e){}
     const mine={hrMap:HRMAP,planData:PLD,planMeta:PLM};
-    for(const k in mine){if(!have[k]&&Object.keys(mine[k]).length)await pushSetting(k,mine[k])}
+    if(isAdmin())for(const k in mine){if(!have[k]&&Object.keys(mine[k]).length)await pushSetting(k,mine[k])}
     renderCert();renderNum();renderPlan();
   }catch(e){console.warn('app_settings load failed',e)}}
+
+
+// ===== សិទ្ធគ្រូតាមតួនាទី (admin / homeroom / subject) =====
+// ចំណាំ: ការលាក់ប៊ូតុងគ្រាន់តែជួយអ្នកប្រើ។ ការការពារពិតប្រាកដគឺ RLS + trigger ក្នុង Supabase (teacher-roles.sql)
+var PERM=null,PLS={},_pdT=0,_pdS=0,US=[],usEditing=null,_idleT=null,_idleOn=false,_idleLast=0,IDLE_MIN=30;
+const ROLE_KH={admin:'អ្នកគ្រប់គ្រង',homeroom:'គ្រូបន្ទុកថ្នាក់',subject:'គ្រូមុខវិជ្ជា'};
+function isAdmin(){return !PERM||PERM.role=='admin'}
+function isRestricted(){return !!PERM&&PERM.role!='admin'}
+function clsList(){return isRestricted()?CLASSES.filter(c=>(PERM.classes||[]).includes(c)):CLASSES}
+function canSub(j){return !PERM||PERM.role!='subject'||(PERM.subjects||[]).includes(j)}
+function canAtt(){return !PERM||PERM.role=='admin'||PERM.role=='homeroom'}
+function permDenied(e){
+  const n=Date.now();
+  if(n-_pdT>3000){_pdT=n;plToast('គ្មានសិទ្ធកែទិន្នន័យនេះ — ការកែមិនត្រូវបានរក្សាទុកទេ')}
+  if(e&&e.code&&n-_pdS>5000){_pdS=n;syncFromSupabase()}}
+
+async function loadPerms(){
+  let user=null;
+  try{
+    user=(await _supabase.auth.getUser()).data.user;
+    const {data,error}=await _supabase.from('user_perms').select('*').eq('user_id',user.id).maybeSingle();
+    if(error){
+      if(['42P01','PGRST205','PGRST200'].includes(error.code)||/user_perms/.test(error.message||'')){
+        console.warn('user_perms មិនទាន់មាន — ដំណើរការ teacher-roles.sql',error);
+        PERM={role:'admin',legacy:true,classes:[],subjects:[],email:user.email};return true}
+      throw error}
+    if(!data||!data.active)throw new Error('no-perm');
+    PERM=data;return true;
+  }catch(e){
+    PERM=null;$('#npMail').textContent=(user&&user.email)||'';
+    document.querySelector('.app').hidden=true;$('#noPerm').hidden=false;return false}}
+
+function applyPerms(){
+  const r=PERM.role;document.body.dataset.role=r;
+  const hide=[];if(r!='admin')hide.push('pStu');if(r=='subject')hide.push('pAt','pAbs');
+  $('#navUsers').hidden=!(r=='admin'&&!PERM.legacy);
+  document.querySelectorAll('#tabs button').forEach(b=>{if(hide.includes(b.dataset.t))b.hidden=true});
+  $('#whoAmI').textContent=PERM.legacy?'':((PERM.full_name||PERM.email||'')+' · '+ROLE_KH[r]);
+  if(isRestricted()){
+    S=[];SC={};AT={};saveLocal();            // លុបទិន្នន័យចាស់ក្នុង browser (ក្រែងមាន admin ធ្លាប់ប្រើ)
+    const o=clsList().map(c=>`<option>${c}</option>`).join('');
+    $('#filterClass').innerHTML='<option value="ALL">ថ្នាក់ទាំងអស់របស់ខ្ញុំ</option>'+o;$('#filterClass').value='ALL';if(clsList()[0])lv=kOf(clsList()[0])}
+  if(hide.includes(curTab))showTab('pDash');else render()}
+
+// ----- ចាកចេញស្វ័យប្រវត្តិពេលមិនប្រើ -----
+function idleReset(){
+  const n=Date.now();if(n-_idleLast<2000)return;_idleLast=n;
+  clearTimeout(_idleT);_idleT=setTimeout(()=>{try{sessionStorage.setItem('idleOut','1')}catch(e){}logout()},IDLE_MIN*60000)}
+function idleStart(){
+  if(_idleOn)return;_idleOn=true;
+  ['click','keydown','mousemove','touchstart','scroll'].forEach(ev=>window.addEventListener(ev,idleReset,{passive:true}));
+  _idleLast=0;idleReset()}
+try{if(sessionStorage.getItem('idleOut')){sessionStorage.removeItem('idleOut');setTimeout(()=>{const e=document.getElementById('lgErr');if(e)e.textContent='បានចាកចេញស្វ័យប្រវត្តិ ព្រោះមិនបានប្រើអស់ '+IDLE_MIN+' នាទី'},0)}}catch(e){}
+
+// ----- ផែនការបង្រៀន: បញ្ចូល (merge) តែជួរដែលបានកែ ដើម្បីកុំលុបផែនការគ្រូផ្សេង -----
+function plSnap(){PLS={};for(const k in PLD)PLS[k]=JSON.stringify(PLD[k])}
+async function pushPlan(){
+  const patch={};
+  for(const k in PLD)if(JSON.stringify(PLD[k])!==PLS[k])patch[k]=PLD[k];
+  for(const k in PLS)if(!(k in PLD))patch[k]=null;
+  if(!Object.keys(patch).length)return;
+  try{
+    let {error}=await _supabase.rpc('merge_setting',{p_key:'planData',p_patch:patch});
+    if(error&&PERM&&PERM.legacy)error=(await _supabase.from('app_settings').upsert({key:'planData',value:PLD,updated_at:new Date().toISOString()},{onConflict:'key'})).error;
+    if(error)throw error;plSnap();
+  }catch(e){console.warn('plan save failed',e);plToast('រក្សាទុកផែនការក្នុង Supabase មិនបាន៖ រក្សាក្នុងឧបករណ៍នេះសិន')}}
+
+// ----- tab គ្រប់គ្រងគ្រូ (admin) -----
+function allSubjNames(){const seen=new Set(),L=[];[OFF,SUBJ].forEach(M=>Object.values(M).forEach(a=>(a||[]).forEach(x=>{if(!seen.has(x[0])){seen.add(x[0]);L.push(x[0])}})));return L}
+function usForm(u){
+  usEditing=u||null;
+  const d=u||{role:'subject',classes:[],subjects:[],active:true,email:'',full_name:''};
+  const chips=(arr,sel,cl)=>arr.map(x=>`<label class="us-chip"><input type="checkbox" class="${cl}" value="${esc(x)}" ${sel.includes(x)?'checked':''}><span>${esc(x)}</span></label>`).join('');
+  $('#usForm').innerHTML=`<div class="lhead"><h2>${u?'កែសិទ្ធគ្រូ':'បន្ថែមគ្រូ'}</h2></div>
+  <div class="us-grid">
+    <label>អ៊ីមែល (ដូចក្នុង Authentication)<input id="usEmail" type="email" value="${esc(d.email)}" ${u?'readonly':''} placeholder="teacher@example.com"></label>
+    <label>ឈ្មោះគ្រូ<input id="usName" value="${esc(d.full_name||'')}" placeholder="ឈ្មោះពេញ"></label>
+    <label>តួនាទី<select id="usRole" onchange="usRoleChg()">${Object.keys(ROLE_KH).map(k=>`<option value="${k}" ${d.role==k?'selected':''}>${ROLE_KH[k]}</option>`).join('')}</select></label>
+    <label class="us-act"><input type="checkbox" id="usActive" ${d.active?'checked':''}> អាចចូលប្រើបាន</label>
+  </div>
+  <div id="usClsBox" class="us-sec"><b>ថ្នាក់ដែលទទួលខុសត្រូវ</b><div class="us-chips">${chips(CLASSES,d.classes||[],'usC')}</div></div>
+  <div id="usSubBox" class="us-sec"><b>មុខវិជ្ជាដែលអាចវាយពិន្ទុ</b><div class="us-chips">${chips(allSubjNames(),d.subjects||[],'usS')}</div></div>
+  <p class="us-hint" id="usHint"></p>
+  <div class="tools"><button class="btn" onclick="usSave()">រក្សាទុក</button><button class="btn ghost" onclick="usForm()">សម្អាត / បន្ថែមថ្មី</button></div>`;
+  usRoleChg()}
+function usRoleChg(){
+  const r=$('#usRole').value;
+  $('#usClsBox').hidden=r=='admin';$('#usSubBox').hidden=r!='subject';
+  $('#usHint').textContent={admin:'អ្នកគ្រប់គ្រង៖ ធ្វើបានគ្រប់យ៉ាង រួមទាំងគ្រប់គ្រងគ្រូ។',homeroom:'គ្រូបន្ទុកថ្នាក់៖ មើល/វាយពិន្ទុគ្រប់មុខវិជ្ជា និងកត់វត្តមាន តែក្នុងថ្នាក់ដែលបានជ្រើស។',subject:'គ្រូមុខវិជ្ជា៖ វាយពិន្ទុបានតែមុខវិជ្ជា និងថ្នាក់ដែលបានជ្រើស (មើលបានតែសិស្សក្នុងថ្នាក់នោះ)។'}[r]}
+async function renderUsers(){
+  if(!isAdmin())return;
+  if(PERM&&PERM.legacy){$('#usForm').innerHTML='<p class="empty">សូមដំណើរការ <b>teacher-roles.sql</b> ក្នុង Supabase ជាមុន រួច refresh ទំព័រ។</p>';$('#usBody').innerHTML='';return}
+  if(!$('#usForm').innerHTML.trim())usForm();
+  const {data,error}=await _supabase.from('user_perms').select('*').order('role').order('email');
+  if(error){$('#usBody').innerHTML='<tr><td colspan="7" class="empty">អានបញ្ជីមិនបាន</td></tr>';return}
+  US=data||[];
+  $('#usBody').innerHTML=US.length?US.map((u,i)=>`<tr><td>${i+1}</td><td><b>${esc(u.full_name||'—')}</b><br><small>${esc(u.email)}</small></td><td><span class="role-pill r-${u.role}">${ROLE_KH[u.role]}</span></td><td>${u.role=='admin'?'ទាំងអស់':esc((u.classes||[]).join(', ')||'—')}</td><td>${u.role=='subject'?esc((u.subjects||[]).join(', ')||'—'):(u.role=='admin'?'ទាំងអស់':'គ្រប់មុខវិជ្ជា')}</td><td>${u.active?'<span class="st-on">ប្រើបាន</span>':'<span class="st-off">បានបិទ</span>'}</td><td class="us-act-c"><button class="btn ghost" onclick="usEdit(${i})">កែ</button> <button class="btn ghost" onclick="usDel(${i})">លុប</button></td></tr>`).join(''):'<tr><td colspan="7" class="empty">មិនទាន់មានគ្រូ</td></tr>'}
+function usEdit(i){usForm(US[i]);$('#usForm').scrollIntoView({behavior:'smooth',block:'center'})}
+async function usSave(){
+  const email=$('#usEmail').value.trim(),role=$('#usRole').value;
+  const cl=[...document.querySelectorAll('.usC:checked')].map(x=>x.value),sb=[...document.querySelectorAll('.usS:checked')].map(x=>x.value);
+  if(!email)return plToast('សូមបញ្ចូលអ៊ីមែល');
+  if(role!='admin'&&!cl.length)return plToast('សូមជ្រើសរើសយ៉ាងហោចណាស់ ១ ថ្នាក់');
+  if(role=='subject'&&!sb.length)return plToast('សូមជ្រើសរើសយ៉ាងហោចណាស់ ១ មុខវិជ្ជា');
+  const {error}=await _supabase.rpc('admin_set_perm',{p_email:email,p_name:$('#usName').value.trim(),p_role:role,
+    p_classes:role=='admin'?[]:cl,p_subjects:role=='subject'?sb:[],p_active:$('#usActive').checked});
+  if(error)return alert('រក្សាទុកមិនបាន៖ '+error.message);
+  plToast('បានរក្សាទុកសិទ្ធ');usForm();renderUsers()}
+async function usDel(i){
+  const u=US[i];if(!u||!confirm('លុបសិទ្ធរបស់ '+(u.full_name||u.email)+'? (គណនីនឹងចូលមើលអ្វីមិនបាន។ ដើម្បីលុបគណនីទាំងស្រុងសូមលុបក្នុង Authentication)'))return;
+  const {error}=await _supabase.rpc('admin_delete_perm',{p_user:u.user_id});
+  if(error)return alert('លុបមិនបាន៖ '+error.message);
+  plToast('បានលុបសិទ្ធ');renderUsers()}

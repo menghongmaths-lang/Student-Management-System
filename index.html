@@ -5,8 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ប្រព័ន្ធគ្រប់គ្រងសិស្ស</title>
 <meta name="theme-color" content="#0C2A5B">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
 <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&family=Noto+Sans+Khmer:wght@400;500;700&family=Moul&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=32">
+<link rel="stylesheet" href="style.css?v=33">
 <!-- Supabase JS Client CDN -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -23,6 +25,7 @@
     <button class="btn" id="lgBtn">ចូល</button>
   </form>
 </div>
+<div id="noPerm" hidden><div class="np-box"><h2>គណនីនេះមិនទាន់មានសិទ្ធ</h2><p>សូមទាក់ទងអ្នកគ្រប់គ្រងប្រព័ន្ធ ដើម្បីកំណត់សិទ្ធឲ្យគណនីរបស់អ្នក ហើយចូលម្ដងទៀត។</p><p class="np-mail" id="npMail"></p><button class="btn" onclick="logout()">ចាកចេញ</button></div></div>
 <div class="app" hidden>
 <aside class="side">
   <div class="brand"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5"/></svg></div><div><b>វិទ្យាល័យសាន់នីវូសំរោងធំ</b><span>ប្រព័ន្ធគ្រប់គ្រងសិស្ស</span></div></div>
@@ -40,6 +43,7 @@
     <button data-t="pCert" data-title="ប័ណ្ណសរសើរ"><svg viewBox="0 0 24 24"><path d="M12 3l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4L4.2 8.7l5.4-.8z"/><path d="M8 17.5L6.5 21l3.5-1.5M16 17.5L17.5 21 14 19.5"/></svg><span>ប័ណ្ណសរសើរ</span></button>
     <button data-t="pNum" data-title="ចំនួនសិស្សតាមពិន្ទុ"><svg viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M3.5 9.5h17M9 9.5V20M14.5 9.5V20M3.5 14.7h17"/></svg><span>ចំនួនសិស្សតាមពិន្ទុ</span></button>
     <button data-t="pPlan" data-title="ផែនការបង្រៀន"><svg viewBox="0 0 24 24"><path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1z"/><rect x="5" y="5" width="14" height="16" rx="3"/><path d="M9 12h6M9 16h4"/></svg><span>ផែនការបង្រៀន</span></button>
+    <button data-t="pUsers" data-title="គ្រប់គ្រងគ្រូ និងសិទ្ធ" id="navUsers" hidden><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>គ្រប់គ្រងគ្រូ</span></button>
   </nav>
   <div class="sfilter">
     <h4>តម្រង</h4>
@@ -54,7 +58,7 @@
 </aside>
 
 <main>
-  <header class="top"><div><h1 id="headerTitle"></h1><p id="headerDesc"></p></div><button class="btn ghost" id="btnOut" onclick="logout()">ចាកចេញ</button></header>
+  <header class="top"><div><h1 id="headerTitle"></h1><p id="headerDesc"></p></div><span id="whoAmI" class="who-me"></span><button class="btn ghost" id="btnOut" onclick="logout()">ចាកចេញ</button></header>
 
   <div id="teacherArea">
     <div id="pDash">
@@ -88,7 +92,7 @@
           <div class="tools">
             <input type="search" id="q" placeholder="ស្វែងរកឈ្មោះ..." oninput="renderRest()">
             <button class="btn green" onclick="exportToExcel()">ទាញយក CSV</button>
-            <button class="btn" style="background:#4f46e5" onclick="pushAllToSupabase()">Sync ទៅ Supabase</button>
+            <button class="btn adm-only" style="background:#4f46e5" onclick="pushAllToSupabase()">Sync ទៅ Supabase</button>
           </div>
         </div>
         <div class="tw tall">
@@ -115,8 +119,8 @@
       <div class="lhead"><h2>បញ្ចូលពិន្ទុតាមខែ</h2>
         <div class="tools"><label class="inl">ថ្នាក់<select id="scClass" onchange="renderGrid()"></select></label></div></div>
       <div class="tabs" id="lvTabs"></div>
-      <details class="trk"><summary>កំណត់ឆាក់ថ្នាក់ទី ១១ និង ១២ (វិទ្យាសាស្ត្រ / សង្គម)</summary><div class="trkgrid" id="trackBox"></div></details>
-      <div class="lhead"><div class="chips" id="subjChips"></div>
+      <details class="trk adm-only"><summary>កំណត់ឆាក់ថ្នាក់ទី ១១ និង ១២ (វិទ្យាសាស្ត្រ / សង្គម)</summary><div class="trkgrid" id="trackBox"></div></details>
+      <div class="lhead adm-only"><div class="chips" id="subjChips"></div>
         <div class="tools"><input id="newSubj" placeholder="មុខវិជ្ជាថ្មី"><input id="newMax" type="number" min="1" placeholder="ពិន្ទុអតិបរមា" style="width:150px"><button class="btn ghost" onclick="addSubject()">បន្ថែមមុខវិជ្ជា</button><button class="btn ghost" onclick="resetSubj()">ស្ដារតាមរបបផ្លូវការ</button></div></div>
       <div class="tw"><table class="std-table sctable"><thead id="scHead"></thead><tbody id="scBody"></tbody></table></div>
     </div>
@@ -184,7 +188,7 @@
           <button class="btn" onclick="window.print()">បោះពុម្ព / រក្សាទុកជា PDF</button>
         </div>
       </div>
-      <details class="trk"><summary>កំណត់ខែដែលរាប់ក្នុងឆមាសនីមួយៗ</summary><p class="hint" style="margin-top:8px">ឆមាស = មធ្យមភាគនៃខែដែលមានពិន្ទុ។ ឆ្នាំ = មធ្យមភាគនៃឆមាសទី១ និងទី២។</p><div class="trkgrid" id="semBox"></div></details>
+      <details class="trk adm-only"><summary>កំណត់ខែដែលរាប់ក្នុងឆមាសនីមួយៗ</summary><p class="hint" style="margin-top:8px">ឆមាស = មធ្យមភាគនៃខែដែលមានពិន្ទុ។ ឆ្នាំ = មធ្យមភាគនៃឆមាសទី១ និងទី២។</p><div class="trkgrid" id="semBox"></div></details>
       <p id="perEmpty" class="empty" hidden>សូមជ្រើសថ្នាក់មួយនៅប្រអប់ "ថ្នាក់" ខាងឆ្វេង (មិនមែន "ថ្នាក់ទាំងអស់")</p>
       <div class="paper-page" id="perPaper">
         <div class="bk-top">
@@ -249,7 +253,7 @@
           <select id="ctClass" onchange="renderCert()"></select>
           <select id="ctType" onchange="renderCert()"><option value="month">ប្រចាំខែ</option><option value="s1">ឆមាសទី១</option><option value="s2">ឆមាសទី២</option><option value="year">ប្រចាំឆ្នាំ</option></select>
           <select id="ctN" onchange="renderCert()"><option value="3">ទី ១-៣</option><option value="5">ទី ១-៥</option><option value="10">ទី ១-១០</option></select>
-          <button class="btn ghost" onclick="editHR()">កំណត់គ្រូបន្ទុកថ្នាក់</button>
+          <button class="btn ghost adm-only" onclick="editHR()">កំណត់គ្រូបន្ទុកថ្នាក់</button>
           <button class="btn" onclick="window.print()">បោះពុម្ព / រក្សាទុកជា PDF</button>
         </div>
       </div>
@@ -263,7 +267,7 @@
         <div class="tools">
           <select id="nmClass" onchange="renderNum()"></select>
           <select id="nmType" onchange="renderNum()"><option value="year">មធ្យមភាគ ឆមាសទី១+ទី២</option><option value="s1">ឆមាសទី១</option><option value="s2">ឆមាសទី២</option><option value="month">ប្រចាំខែ (តាមខែដែលបានជ្រើស)</option></select>
-          <button class="btn ghost" onclick="editHR()">កំណត់គ្រូបន្ទុកថ្នាក់</button><button class="btn" onclick="window.print()">បោះពុម្ព / រក្សាទុកជា PDF</button>
+          <button class="btn ghost adm-only" onclick="editHR()">កំណត់គ្រូបន្ទុកថ្នាក់</button><button class="btn" onclick="window.print()">បោះពុម្ព / រក្សាទុកជា PDF</button>
         </div>
       </div>
       <div id="nmBox"></div>
@@ -283,6 +287,14 @@
         </div>
       </div>
       <div id="plBox"></div>
+    </div>
+
+    <div id="pUsers" hidden>
+      <div class="off-tools">
+        <div><h2>គ្រប់គ្រងគ្រូ និងសិទ្ធ</h2><p>បង្កើតគណនីក្នុង Supabase &gt; Authentication &gt; Users ជាមុន រួចដាក់អ៊ីមែលនោះនៅទីនេះ ដើម្បីកំណត់តួនាទី ថ្នាក់ និងមុខវិជ្ជា។</p></div>
+      </div>
+      <div class="card us-form" id="usForm"></div>
+      <div class="card"><div class="tw"><table class="std-table"><thead><tr><th>#</th><th>ឈ្មោះ / អ៊ីមែល</th><th>តួនាទី</th><th>ថ្នាក់</th><th>មុខវិជ្ជា</th><th>ស្ថានភាព</th><th></th></tr></thead><tbody id="usBody"></tbody></table></div></div>
     </div>
 
     <div id="pCard" hidden>
@@ -310,6 +322,6 @@
   </div>
 </main>
 </div>
-<script src="script.js?v=32"></script>
+<script src="script.js?v=33"></script>
 </body>
 </html>

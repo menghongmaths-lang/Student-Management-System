@@ -741,13 +741,10 @@ try{PLM=JSON.parse(localStorage.getItem('planMeta')||'{}')||{}}catch(e){}
 const plSave=()=>{try{localStorage.setItem('planData',JSON.stringify(PLD));localStorage.setItem('planMeta',JSON.stringify(PLM))}catch(e){}};
 const plKey=(c,j)=>c+'|'+j;
 function plPts(mx){
-  const f=v=>Math.round(v*10)/10,mins=GRADES.map(g=>f(g[1]*mx/100)),out=[];
-  for(let i=GRADES.length-1;i>=0;i--){
-    const a=mins[i],b=i?mins[i-1]:null,L=GRADES[i][0];
-    if(i==GRADES.length-1)out.push(`${L} ក្រោម ${kh(mins[i-1])} ពិន្ទុ`);
-    else if(i==0)out.push(`${L} ពី ${kh(a)}-${kh(mx)} ពិន្ទុ`);
-    else out.push(Number.isInteger(a)&&Number.isInteger(b)?`${L} ពី ${kh(a)}-${kh(b-1)} ពិន្ទុ`:`${L} ពី ${kh(a)} ដល់ក្រោម ${kh(b)} ពិន្ទុ`)}
-  return out.join(' · ')}
+  const f=v=>kh(Math.round(v*10)/10),out=[];
+  GRADES.forEach((g,i)=>{const L=g[0],min=g[1]*mx/100;
+    out.push(`<span class="lvc"><b class="g${L}c">${L}</b>${i==GRADES.length-1?`ក្រោម ${f(GRADES[i-1][1]*mx/100)}`:`ពី ${f(min)}${i==0?`-${kh(mx)}`:' ឡើង'}`}</span>`)});
+  return out.join('')}
 function plDist(C,j,mx,getter){
   const vals=C.map(s=>getter(s,j));
   if(!vals.some(v=>v!=null))return null;
@@ -798,23 +795,35 @@ function plBlock(c,j,mx,C,months,base,title){
     body+=`<td class="${bad?'bad':''}">${sp}</td><td class="${bad?'bad':''}">${pct(sp)}</td><td>${a?sum(a):''}</td><td>${a?pct(sum(a)):''}</td>`});
   body+=`<td>${(tg.reduce((x,y)=>x+(+y||0),0)).toFixed(1).replace(/\.0$/,'')}%</td></tr>`;
   return`<div class="pl-ttl">ចំនួន និងភាគរយ ${esc(j)}${title?` <small>${title}</small>`:''}</div><table class="score-table plan-table"><thead>${head}</thead><tbody>${body}</tbody></table>`}
+function plToast(t){
+  document.getElementById('plToast')?.remove();
+  const d=document.createElement('div');d.id='plToast';d.className='pl-toast';d.textContent=t;document.body.appendChild(d);
+  setTimeout(()=>d.remove(),3200)}
 function plSet(el){
-  const D=PLD[el.dataset.k]=PLD[el.dataset.k]||{plan:{},target:null},i=+el.dataset.i,v=Math.max(0,+el.value||0);
-  if(el.dataset.t){D.target=D.target||Array(6).fill(0);D.target[i]=v}
-  else{const m=el.dataset.m;if(!D.plan[m]){const b=window.__plBase||Array(6).fill(0);D.plan[m]=b.slice()}D.plan[m][i]=v}
-  plSave();renderPlan()}
+  const D=PLD[el.dataset.k]=PLD[el.dataset.k]||{plan:{},target:null},i=+el.dataset.i;
+  const tot=S.filter(s=>s.cls==el.dataset.k.split('|')[0]).length;
+  let v=Math.max(0,+el.value||0),arr,cap;
+  if(el.dataset.t){D.target=D.target||Array(6).fill(0);arr=D.target;cap=100;v=Math.round(v*100)/100}
+  else{const m=el.dataset.m;if(!D.plan[m]){const b=window.__plBase||Array(6).fill(0);D.plan[m]=b.slice()}arr=D.plan[m];cap=tot;v=Math.round(v)}
+  const others=arr.reduce((x,y,k)=>k==i?x:x+(+y||0),0),room=Math.round((cap-others)*100)/100;
+  if(v>room){v=Math.max(0,room);plToast(el.dataset.t?'ផលបូក % មិនអាចលើស ១០០% ទេ (អតិបរមា '+v+'%)':'ផលបូកមិនអាចលើសចំនួនសិស្ស '+kh(tot)+' នាក់ទេ (អតិបរមា '+kh(v)+' ក្នុងជួរនេះ)')}
+  arr[i]=v;plSave();setTimeout(renderPlan,0)}
 function plMeta(){return{t:PLM.t||HR_TEACHER,d:PLM.d||'ឌី ឧស្សាហ៍',h:PLM.h||'',p:PLM.p||'',dp:PLM.dp||''}}
 function editPlanMeta(){
-  const m=plMeta(),t=prompt('ឈ្មោះគ្រូមុខវិជ្ជា',m.t);if(t===null)return;
-  const d=prompt('ឈ្មោះនាយករងបច្ចេកទេស',m.d);if(d===null)return;
-  const h=prompt('ឈ្មោះប្រធានក្រុមបច្ចេកទេស (អាចទុកទទេ)',m.h);if(h===null)return;
-  const p=prompt('លេខទូរស័ព្ទគ្រូ (អាចទុកទទេ)',m.p);if(p===null)return;
-  const dp=prompt('លេខទូរស័ព្ទនាយករងបច្ចេកទេស (អាចទុកទទេ)',m.dp);if(dp===null)return;
-  PLM={t:t.trim(),d:d.trim(),h:h.trim(),p:p.trim(),dp:dp.trim()};plSave();renderPlan()}
+  document.getElementById('hrModal')?.remove();
+  const m=plMeta(),F=[['t','ឈ្មោះគ្រូមុខវិជ្ជា'],['d','ឈ្មោះនាយករងបច្ចេកទេស'],['h','ឈ្មោះប្រធានក្រុមបច្ចេកទេស'],['p','លេខទូរស័ព្ទគ្រូ'],['dp','លេខទូរស័ព្ទនាយករងបច្ចេកទេស']];
+  const el=document.createElement('div');el.id='hrModal';el.className='hr-modal';
+  el.innerHTML=`<div class="hr-box"><h3>ព័ត៌មានគ្រូ (ផែនការបង្រៀន)</h3><p>ព័ត៌មានទាំងនេះបង្ហាញក្នុងក្បាល និងហត្ថលេខានៃតារាងផែនការ។ ទុកទទេបានចំពោះប្រធានក្រុម និងលេខទូរស័ព្ទ។</p><div class="hr-list pm">${F.map(([k,l])=>`<label><span>${l}</span><input data-k="${k}" value="${esc(m[k]||'')}"></label>`).join('')}</div><div class="hr-act"><button class="btn" id="pmSave">រក្សាទុក</button><button class="btn ghost" id="pmCancel">បោះបង់</button></div></div>`;
+  document.body.appendChild(el);
+  el.querySelector('#pmCancel').onclick=()=>el.remove();
+  el.onclick=e=>{if(e.target===el)el.remove()};
+  el.querySelector('#pmSave').onclick=()=>{
+    const o={};el.querySelectorAll('input').forEach(i=>o[i.dataset.k]=i.value.trim());
+    PLM=o;plSave();el.remove();renderPlan()}}
 function resetPlan(){
   const c=$('#plClass').value,j=$('#plSubj').value;
   if(!c||!j||!confirm('កំណត់ផែនការ '+j+' ថ្នាក់ '+c+' ឡើងវិញ (ដូចទិន្នន័យមូលដ្ឋាន)?'))return;
-  delete PLD[plKey(c,j)];plSave();renderPlan()}
+  delete PLD[plKey(c,j)];plSave();renderPlan();plToast('បានកំណត់ផែនការឡើងវិញ')}
 function renderPlan(){
   if(typeof curTab=='undefined'||curTab!=='pPlan')return;
   plPrepare();
@@ -826,11 +835,13 @@ function renderPlan(){
   const qn={1:'ត្រីមាសទី១',2:'ត្រីមាសទី២',3:'ត្រីមាសទី៣',Y:'១ឆ្នាំ'}[v];
   const blocks=v=='Y'?[1,2,3].map(q=>plBlock(c,j,mx,C,PL_Q[q],base,'ត្រីមាសទី'+kh(q))).join(''):plBlock(c,j,mx,C,PL_Q[v],base,'');
   box.innerHTML=`<div class="paper-page book-page plan-page">
-<div class="bk-top"><div class="bk-l">ព្រះរាជាណាចក្រកម្ពុជា<br>ជាតិ សាសនា ព្រះមហាក្សត្រ<br><br>ខេត្តកណ្ដាល<br>មន្ទីរអប់រំ យុវជន និងកីឡា</div><div class="bk-r"></div></div>
-<div class="doc-title"><h2>ផែនការបង្រៀនឆ្នាំសិក្សា ២០២៦-២០២៧ (${qn} របស់គ្រូមុខវិជ្ជា ${esc(j)})</h2></div>
-<div class="pl-info"><div><div>ឈ្មោះសាលា វិទ្យាល័យ សាន់នីវូសំរោងធំ</div><div><b>ថ្នាក់ទី${kh(c)}</b></div><div>ឈ្មោះគ្រូ <b>${esc(m.t)}</b></div><div>ឈ្មោះនាយករងបច្ចេកទេស <b>${esc(m.d)}</b></div></div>
-<div><div>ចំនួនសិស្ស សរុប៖ <b class="pk">${kh(C.length)}</b> នាក់ ស្រី <b class="pk">${kh(fem)}</b> នាក់</div><div>លេខទូរស័ព្ទ៖ ${esc(m.p)}</div><div>លេខទូរស័ព្ទ៖ ${esc(m.dp)}</div></div></div>
-<div class="pl-lv"><b>កម្រិតពិន្ទុ៖</b> ${plPts(mx)}</div>
+<div class="pl-top"><div class="pl-prov">ខេត្តកណ្ដាល<br>មន្ទីរអប់រំ យុវជន និងកីឡា<br>វិទ្យាល័យ សាន់នីវូសំរោងធំ</div><div class="pl-king">ព្រះរាជាណាចក្រកម្ពុជា<br><span>ជាតិ សាសនា ព្រះមហាក្សត្រ</span><i></i></div><div class="pl-ph"></div></div>
+<div class="doc-title"><h2>ផែនការបង្រៀនឆ្នាំសិក្សា ២០២៦-២០២៧</h2><h3>${qn} របស់គ្រូមុខវិជ្ជា ${esc(j)}</h3></div>
+<table class="pl-info"><tr><th>ឈ្មោះសាលា</th><td>វិទ្យាល័យ សាន់នីវូសំរោងធំ</td><th>ថ្នាក់ទី</th><td>${kh(c)}</td></tr>
+<tr><th>ឈ្មោះគ្រូ</th><td>${esc(m.t)}</td><th>លេខទូរស័ព្ទ</th><td>${esc(m.p)}</td></tr>
+<tr><th>ឈ្មោះនាយករងបច្ចេកទេស</th><td>${esc(m.d)}</td><th>លេខទូរស័ព្ទ</th><td>${esc(m.dp)}</td></tr>
+<tr><th>ចំនួនសិស្ស សរុប</th><td><b class="pk">${kh(C.length)}</b> នាក់ ស្រី <b class="pk">${kh(fem)}</b> នាក់</td><th>ពិន្ទុអតិបរមា</th><td>${kh(mx)} ពិន្ទុ</td></tr></table>
+<div class="pl-lv"><b>កម្រិតពិន្ទុ៖</b>${plPts(mx)}</div>
 ${blocks}
 <div class="pl-date">ធ្វើនៅសំរោងធំ ថ្ងៃទី.......ខែ.......ឆ្នាំ........ ។</div>
 <div class="pl-sign"><div><b>បានឃើញ និងឯកភាព</b><br>នាយក/នាយករង</div><div><b>បានពិនិត្យត្រឹមត្រូវ</b><br>ប្រធានក្រុមបច្ចេកទេស${m.h?`<div class="nm">${esc(m.h)}</div>`:''}</div><div><b>រៀបចំដោយគ្រូមុខវិជ្ជា</b><div class="nm">${esc(m.t)}</div></div></div></div>`}

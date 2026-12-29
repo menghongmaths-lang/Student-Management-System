@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&family=Noto+Sans+Khmer:wght@400;500;700&family=Moul&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=35">
+<link rel="stylesheet" href="style.css?v=36">
 <!-- Supabase JS Client CDN -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -23,6 +23,19 @@
     <label>ពាក្យសម្ងាត់<span class="pw"><input type="password" id="lgPass" required autocomplete="current-password"><button type="button" class="eye" id="lgEye" aria-label="បង្ហាញពាក្យសម្ងាត់" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>
     <p id="lgErr" class="lerr" role="alert"></p>
     <button class="btn" id="lgBtn">ចូល</button>
+    <button type="button" class="lforgot" id="lgForgot">ភ្លេចពាក្យសម្ងាត់ / ទទួលលីងកំណត់ពាក្យសម្ងាត់</button>
+  </form>
+</div>
+<div id="pwScreen" class="lwrap" hidden>
+  <form id="pwForm" class="lcard">
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+    <h2 id="pwTitle">កំណត់ពាក្យសម្ងាត់</h2><p id="pwDesc"></p>
+    <label>ពាក្យសម្ងាត់ថ្មី<input type="password" id="pwNew" autocomplete="new-password" required></label>
+    <label>វាយម្ដងទៀត<input type="password" id="pwNew2" autocomplete="new-password" required></label>
+    <p class="lhint">យ៉ាងតិច ១០ តួ មានទាំងអក្សរ និងលេខ</p>
+    <p id="pwErr" class="lerr" role="alert"></p>
+    <button class="btn" id="pwBtn">រក្សាទុក</button>
+    <button type="button" class="lforgot" id="pwCancel" hidden>បោះបង់</button>
   </form>
 </div>
 <div id="noPerm" hidden><div class="np-box"><h2>គណនីនេះមិនទាន់មានសិទ្ធ</h2><p>សូមទាក់ទងអ្នកគ្រប់គ្រងប្រព័ន្ធ ដើម្បីកំណត់សិទ្ធឲ្យគណនីរបស់អ្នក ហើយចូលម្ដងទៀត។</p><p class="np-mail" id="npMail"></p><button class="btn" onclick="logout()">ចាកចេញ</button></div></div>
@@ -58,7 +71,7 @@
 </aside>
 
 <main>
-  <header class="top"><div><h1 id="headerTitle"></h1><p id="headerDesc"></p></div><span id="whoAmI" class="who-me"></span><button class="btn ghost" id="btnOut" onclick="logout()">ចាកចេញ</button></header>
+  <header class="top"><div><h1 id="headerTitle"></h1><p id="headerDesc"></p></div><span id="whoAmI" class="who-me"></span><button class="btn ghost" onclick="showPw('change')">ប្តូរពាក្យសម្ងាត់</button><button class="btn ghost" id="btnOut" onclick="logout()">ចាកចេញ</button></header>
 
   <div id="teacherArea">
     <div id="pDash">
@@ -322,6 +335,6 @@
   </div>
 </main>
 </div>
-<script src="script.js?v=35"></script>
+<script src="script.js?v=36"></script>
 </body>
 </html>

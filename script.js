@@ -1,3 +1,6 @@
+// លីងពីអ៊ីមែល (អញ្ជើញ / កំណត់ពាក្យសម្ងាត់) — ត្រូវអានមុន supabase សម្អាត URL
+const AUTH_HASH=location.hash||'';
+var NEEDPW=(AUTH_HASH.match(/type=(invite|recovery)/)||[])[1]||null,PW_MODE='set';
 // ===== 1. SUPABASE CONFIGURATION =====
 const SUPABASE_URL = 'https://pqtzhbpdgsqqgejxzpho.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_veLllK4Ar1C0RT_wu4S6ng_XHsAfDKD';
@@ -590,7 +593,8 @@ async function pushAllToSupabase(isManual = false) {
 // ===== 9. LOGIN (Supabase Auth) =====
 async function startApp(){
   const {data}=await _supabase.auth.getSession();
-  if(data&&data.session){$('#login').hidden=true;const ok=await loadPerms();if(!ok)return;document.querySelector('.app').hidden=false;applyPerms();syncFromSupabase().then(loadSettings);idleStart()}
+  if(data&&data.session&&NEEDPW){$('#login').hidden=true;document.querySelector('.app').hidden=true;showPw('set');return}
+  if(data&&data.session){$('#login').hidden=true;$('#pwScreen').hidden=true;const ok=await loadPerms();if(!ok)return;document.querySelector('.app').hidden=false;applyPerms();syncFromSupabase().then(loadSettings);idleStart()}
   else{document.querySelector('.app').hidden=true;$('#login').hidden=false}
 }
 $('#loginForm').addEventListener('submit',async e=>{
@@ -1007,7 +1011,7 @@ async function renderUsers(){
     u.teach.forEach(e=>a.push('<div><b>បង្រៀន '+esc((e.classes||[]).join(', '))+'៖</b> '+esc((e.subjects||[]).join(', '))+'</div>'));
     return a.join('')||'—'};
   const pill=u=>u.role=='admin'?'<span class="role-pill r-admin">អ្នកគ្រប់គ្រង</span>':(u.homeroom.length?'<span class="role-pill r-homeroom">បន្ទុកថ្នាក់</span> ':'')+(u.teach.length?'<span class="role-pill r-subject">គ្រូមុខវិជ្ជា</span>':'');
-  $('#usBody').innerHTML=US.length?US.map((u,i)=>`<tr><td>${i+1}</td><td><b>${esc(u.full_name||'—')}</b><br><small>${esc(u.email)}</small></td><td>${pill(u)}</td><td class="us-det">${det(u)}</td><td>${u.active?'<span class="st-on">ប្រើបាន</span>':'<span class="st-off">បានបិទ</span>'}</td><td class="us-act-c"><button class="btn ghost" onclick="usEdit(${i})">កែ</button> <button class="btn ghost" onclick="usDel(${i})">លុប</button></td></tr>`).join(''):'<tr><td colspan="6" class="empty">មិនទាន់មានគ្រូ</td></tr>'}
+  $('#usBody').innerHTML=US.length?US.map((u,i)=>`<tr><td>${i+1}</td><td><b>${esc(u.full_name||'—')}</b><br><small>${esc(u.email)}</small></td><td>${pill(u)}</td><td class="us-det">${det(u)}</td><td>${u.active?'<span class="st-on">ប្រើបាន</span>':'<span class="st-off">បានបិទ</span>'}</td><td class="us-act-c"><button class="btn ghost" onclick="usEdit(${i})">កែ</button> <button class="btn ghost" onclick="usDel(${i})" title="ដកសិទ្ធ តែទុកគណនី">ដកសិទ្ធ</button> <button class="btn ghost" onclick="usDelAcc(${i})" title="លុបគណនីទាំងស្រុង">លុបគណនី</button></td></tr>`).join(''):'<tr><td colspan="6" class="empty">មិនទាន់មានគ្រូ</td></tr>'}
 function usEdit(i){usForm(US[i]);$('#usForm').scrollIntoView({behavior:'smooth',block:'center'})}
 async function usSave(){
   usSync();const F=USF;
@@ -1025,3 +1029,34 @@ async function usDel(i){
   const {error}=await _supabase.rpc('admin_delete_perm',{p_user:u.user_id});
   if(error)return alert('លុបមិនបាន៖ '+error.message);
   plToast('បានលុបសិទ្ធ');renderUsers()}
+
+
+// ----- កំណត់ / ប្តូរពាក្យសម្ងាត់ ដោយគ្រូខ្លួនឯង -----
+function showPw(mode){
+  PW_MODE=mode;$('#pwScreen').hidden=false;$('#pwErr').textContent='';$('#pwNew').value='';$('#pwNew2').value='';
+  $('#pwTitle').textContent=mode=='set'?'កំណត់ពាក្យសម្ងាត់របស់អ្នក':'ប្តូរពាក្យសម្ងាត់';
+  $('#pwDesc').textContent=mode=='set'?'សូមបង្កើតពាក្យសម្ងាត់ថ្មីសម្រាប់គណនីរបស់អ្នក។ មានតែអ្នកម្នាក់ទេដែលដឹងវា។':'បញ្ចូលពាក្យសម្ងាត់ថ្មី។';
+  $('#pwCancel').hidden=mode=='set';$('#pwNew').focus()}
+$('#pwForm').addEventListener('submit',async e=>{
+  e.preventDefault();const a=$('#pwNew').value,b=$('#pwNew2').value,er=$('#pwErr');er.textContent='';
+  if(a.length<10||!/[A-Za-z]/.test(a)||!/\d/.test(a))return er.textContent='ពាក្យសម្ងាត់ត្រូវមានយ៉ាងតិច ១០ តួ ហើយមានទាំងអក្សរ និងលេខ';
+  if(a!==b)return er.textContent='ពាក្យសម្ងាត់ទាំងពីរមិនដូចគ្នា';
+  $('#pwBtn').disabled=true;
+  const {error}=await _supabase.auth.updateUser({password:a});
+  $('#pwBtn').disabled=false;
+  if(error)return er.textContent='រក្សាទុកមិនបាន៖ '+error.message;
+  const wasSet=PW_MODE=='set';NEEDPW=null;try{history.replaceState(null,'',location.pathname)}catch(x){}
+  $('#pwScreen').hidden=true;
+  if(wasSet){startApp()}else{plToast('បានប្តូរពាក្យសម្ងាត់ហើយ')}});
+$('#pwCancel').onclick=()=>{$('#pwScreen').hidden=true};
+$('#lgForgot').addEventListener('click',async()=>{
+  const em=$('#lgEmail').value.trim(),er=$('#lgErr');
+  if(!em){er.textContent='សូមបញ្ចូលអ៊ីមែលរបស់អ្នកជាមុន រួចចុច «ភ្លេចពាក្យសម្ងាត់»';return}
+  const {error}=await _supabase.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});
+  er.textContent=error?'ផ្ញើមិនបាន៖ '+error.message:'បើអ៊ីមែលនេះមានក្នុងប្រព័ន្ធ លីងកំណត់ពាក្យសម្ងាត់នឹងត្រូវផ្ញើទៅអ៊ីមែលនោះ (ពិនិត្យក្នុង Spam ផង)។'});
+async function usDelAcc(i){
+  const u=US[i];if(!u)return;
+  if(!confirm('លុបគណនី '+(u.full_name||u.email)+' ចេញពីប្រព័ន្ធទាំងស្រុង? គាត់នឹងចូលមិនបានទៀតទេ និងមិនអាចត្រឡប់វិញបានទេ។'))return;
+  const {error}=await _supabase.rpc('admin_delete_user',{p_user:u.user_id});
+  if(error)return alert('លុបមិនបាន៖ '+error.message);
+  plToast('បានលុបគណនី');renderUsers()}

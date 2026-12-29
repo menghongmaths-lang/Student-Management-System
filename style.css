@@ -1386,7 +1386,7 @@ select,input[type=text],input[type=password],input[type=email],input[type=number
 select:focus,input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(66,99,235,.16)}
 
 /* ទំព័រចូល */
-#login{background:
+#login,#pwScreen{background:
   radial-gradient(600px 400px at 20% 15%,rgba(139,92,246,.28),transparent 60%),
   radial-gradient(600px 420px at 85% 85%,rgba(236,72,153,.22),transparent 60%),
   radial-gradient(520px 380px at 85% 10%,rgba(20,184,166,.18),transparent 60%),
@@ -1477,7 +1477,7 @@ body{font-family:'Kantumruy Pro','Noto Sans Khmer',system-ui,sans-serif;color:va
 .chips>*{border-radius:999px}
 
 /* ទំព័រចូល */
-#login{background:
+#login,#pwScreen{background:
   radial-gradient(520px 380px at 15% 10%,rgba(245,179,1,.35),transparent 65%),
   radial-gradient(620px 440px at 90% 90%,rgba(244,63,94,.30),transparent 65%),
   linear-gradient(135deg,#1E1B5E,#4F46E5 55%,#9333EA)}
@@ -1538,7 +1538,7 @@ body::before{background-image:radial-gradient(rgba(29,111,224,.10) 1px,transpare
 .btn.ghost:hover{background:var(--brand-soft)}
 .tabs button.on{background:linear-gradient(120deg,#1D6FE0,#0EA5E9);box-shadow:0 6px 14px rgba(29,111,224,.35)}
 select:focus,input:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(29,111,224,.18)}
-#login{background:
+#login,#pwScreen{background:
   radial-gradient(520px 380px at 15% 10%,rgba(249,115,22,.38),transparent 65%),
   radial-gradient(620px 440px at 90% 90%,rgba(20,184,166,.32),transparent 65%),
   linear-gradient(135deg,#0A2250,#1D6FE0 60%,#0EA5E9)}
@@ -1743,3 +1743,8 @@ input.num:disabled{background:#EEF1F6;color:#9AA5B8;cursor:not-allowed;border-st
 .us-th{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 .us-lab{font-size:13px;font-weight:700;color:#0C2A5B;margin:8px 0 5px}
 .us-det div{margin:2px 0;font-size:13.5px}
+
+.lforgot{background:none;border:0;color:#1D6FE0;font-size:13.5px;cursor:pointer;margin-top:10px;text-decoration:underline;font-family:inherit;width:100%}
+.lhint{font-size:12.5px;color:#5B6B86;margin:2px 0 6px}
+#pwScreen[hidden]{display:none}
+#btnOut{margin-left:6px}

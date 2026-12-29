@@ -677,7 +677,7 @@ function renderCert(){
   sel.innerHTML='<option value="ALL">គ្រប់ថ្នាក់</option>'+have.map(c=>`<option>${c}</option>`).join('');
   sel.value=have.includes(v)||v=='ALL'?v:'ALL';
   const T=$('#ctType').value,N=+$('#ctN').value,L=sel.value=='ALL'?have:[sel.value];
-  const per={month:'ខែ'+MN[+mo()-1],s1:'ឆមាសទី1',s2:'ឆមាសទី2',year:'ឆ្នាំ'}[T];
+  const per={month:'ខែ'+MN[+mo()-1],s1:'ឆមាសទី១',s2:'ឆមាសទី២',year:'ឆ្នាំ'}[T];
   let html='',total=0;
   L.forEach(c=>{
     const ord=S.filter(s=>s.cls==c).map(s=>({s,r:periodRes(s,T)})).filter(x=>x.r).sort((a,b)=>b.r.pct-a.r.pct);
@@ -711,7 +711,7 @@ function certHtml(s,rank,per){
 <div class="c-title">ប័ណ្ណសរសើរ</div>
 <img class="c-div" src="cert-divider.png" alt="">
 <div class="c-sub">នាយកសាលាវិទ្យាល័យ សាន់នីវូសំរោងធំ</div>
-<div class="c-body">សូមសរសើរសិស្សឈ្មោះ <b class="c-name">${esc(s.name)}</b> ភេទ <b>${s.sex}</b> រៀនថ្នាក់ទី <b>${kh(g)} (${esc(k)})</b> នៃវិទ្យាល័យ សាន់នីវូសំរោងធំ ដែលទទួលបានលទ្ធផលល្អក្នុងការសិក្សា និងទទួលបានចំណាត់ថ្នាក់លេខ <b class="c-rank">${kh(rank)}</b> ក្នុង${per} ឆ្នាំសិក្សា 2026 - 2027 ។</div>
+<div class="c-body">សូមសរសើរសិស្សឈ្មោះ <b class="c-name">${esc(s.name)}</b> ភេទ <b>${s.sex}</b> រៀនថ្នាក់ទី <b>${KHD(g)} (${esc(k)})</b> នៃវិទ្យាល័យ សាន់នីវូសំរោងធំ ដែលទទួលបានលទ្ធផលល្អក្នុងការសិក្សា និងទទួលបានចំណាត់ថ្នាក់លេខ <b class="c-rank">${KHD(rank)}</b> ក្នុង${per} ឆ្នាំសិក្សា ២០២៦ - ២០២៧ ។</div>
 <div class="c-sign c-sl"><br><br>បានឃើញ និងឯកភាព<br><b>នាយកសាលា</b><span class="c-nm">&nbsp;</span></div>
 <div class="c-sign c-sr">ថ្ងៃចន្ទ៥កើត ខែមិគសិរ ឆ្នាំមមី អដ្ឋស័ក ពុទ្ធសករាជ ២៥៧០<br>ធ្វើនៅសំរោងធំ ថ្ងៃទី១៤ ខែធ្នូ ឆ្នាំ២០២៦<br><b>គ្រូទទួលបន្ទុកថ្នាក់</b><span class="c-nm">${esc(hrOf(s.cls))}</span></div>
 </div></div>`}

@@ -588,7 +588,7 @@ async function pushAllToSupabase(isManual = false) {
 // ===== 9. LOGIN (Supabase Auth) =====
 async function startApp(){
   const {data}=await _supabase.auth.getSession();
-  if(data&&data.session){$('#login').hidden=true;document.querySelector('.app').hidden=false;syncFromSupabase()}
+  if(data&&data.session){$('#login').hidden=true;document.querySelector('.app').hidden=false;syncFromSupabase().then(loadSettings)}
   else{document.querySelector('.app').hidden=true;$('#login').hidden=false}
 }
 $('#loginForm').addEventListener('submit',async e=>{
@@ -685,7 +685,7 @@ function editHR(){
   m.onclick=e=>{if(e.target===m)m.remove()};
   m.querySelector('#hrSave').onclick=()=>{
     m.querySelectorAll('input').forEach(i=>{const v=i.value.trim();if(v)HRMAP[i.dataset.c]=v;else delete HRMAP[i.dataset.c]});
-    try{localStorage.setItem('hrMap',JSON.stringify(HRMAP))}catch(e){}
+    try{localStorage.setItem('hrMap',JSON.stringify(HRMAP))}catch(e){}pushSetting('hrMap',HRMAP);
     m.remove();renderCert();renderNum()}}
 function certHtml(s,rank,per){
   const g=s.cls.slice(0,2),k=s.cls.slice(2);
@@ -738,7 +738,8 @@ const PL_GR=GRADES.map(g=>g[0]);
 let PLD={},PLM={};
 try{PLD=JSON.parse(localStorage.getItem('planData')||'{}')||{}}catch(e){}
 try{PLM=JSON.parse(localStorage.getItem('planMeta')||'{}')||{}}catch(e){}
-const plSave=()=>{try{localStorage.setItem('planData',JSON.stringify(PLD));localStorage.setItem('planMeta',JSON.stringify(PLM))}catch(e){}};
+let _plT=null;
+const plSave=()=>{try{localStorage.setItem('planData',JSON.stringify(PLD));localStorage.setItem('planMeta',JSON.stringify(PLM))}catch(e){}clearTimeout(_plT);_plT=setTimeout(()=>{pushSetting('planData',PLD);pushSetting('planMeta',PLM)},600)};
 const plKey=(c,j)=>c+'|'+j;
 function plPts(mx){
   const f=v=>kh(Math.round(v*10)/10),out=[];
@@ -859,3 +860,24 @@ function printTitle(){
   return p.join(' - ').replace(/[\\\/:*?"<>|]/g,'-')}
 window.addEventListener('beforeprint',()=>{document.title=printTitle()});
 window.addEventListener('afterprint',()=>{document.title=BASE_TITLE});
+
+
+// ===== ការកំណត់ដែលរក្សាក្នុង Supabase (តារាង app_settings) =====
+async function pushSetting(key,value){
+  try{
+    const {error}=await _supabase.from('app_settings').upsert({key,value,updated_at:new Date().toISOString()},{onConflict:'key'});
+    if(error)throw error;
+  }catch(e){console.warn('app_settings save failed (សូមដំណើរការ settings-table.sql)',e);if(typeof plToast=='function')plToast('រក្សាទុកក្នុង Supabase មិនបាន៖ រក្សាក្នុងឧបករណ៍នេះសិន')}}
+async function loadSettings(){
+  try{
+    const {data,error}=await _supabase.from('app_settings').select('key,value');
+    if(error)throw error;
+    const have={};(data||[]).forEach(r=>{have[r.key]=1;
+      if(r.key=='hrMap')HRMAP=r.value||{};
+      else if(r.key=='planData')PLD=r.value||{};
+      else if(r.key=='planMeta')PLM=r.value||{}});
+    try{localStorage.setItem('hrMap',JSON.stringify(HRMAP));localStorage.setItem('planData',JSON.stringify(PLD));localStorage.setItem('planMeta',JSON.stringify(PLM))}catch(e){}
+    const mine={hrMap:HRMAP,planData:PLD,planMeta:PLM};
+    for(const k in mine){if(!have[k]&&Object.keys(mine[k]).length)await pushSetting(k,mine[k])}
+    renderCert();renderNum();renderPlan();
+  }catch(e){console.warn('app_settings load failed',e)}}

@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&family=Noto+Sans+Khmer:wght@400;500;700&family=Moul&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=67">
+<link rel="stylesheet" href="style.css?v=68">
 <!-- Supabase JS Client CDN -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -71,7 +71,7 @@
     <label>ខែ<select id="selMonth" onchange="monthPicked=true;render()"></select></label>
     <label id="lblSubj">មុខវិជ្ជា<select id="selSubj" onchange="renderRest()"></select></label>
   </div>
-  <div class="roles" role="group" aria-label="តួនាទី">
+  <div class="roles" role="group" aria-label="តួនាទី" hidden style="display:none">
     <button id="btnTeacher" class="on" onclick="switchRole('teacher')">គ្រូបង្រៀន</button>
     <button id="btnStudent" onclick="switchRole('student')">សិស្ស</button>
   </div>
@@ -389,7 +389,7 @@
   </div>
 </main>
 </div>
-<script src="student.js?v=67"></script>
-<script src="script.js?v=67"></script>
+<script src="student.js?v=68"></script>
+<script src="script.js?v=68"></script>
 </body>
 </html>

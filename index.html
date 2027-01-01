@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&family=Noto+Sans+Khmer:wght@400;500;700&family=Moul&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=65">
+<link rel="stylesheet" href="style.css?v=67">
 <!-- Supabase JS Client CDN -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -40,7 +40,7 @@
 </div>
 <div id="noPerm" hidden><div class="np-box"><h2>គណនីនេះមិនទាន់មានសិទ្ធ</h2><p>សូមទាក់ទងអ្នកគ្រប់គ្រងប្រព័ន្ធ ដើម្បីកំណត់សិទ្ធឲ្យគណនីរបស់អ្នក ហើយចូលម្ដងទៀត។</p><p class="np-mail" id="npMail"></p><button class="btn" onclick="logout()">ចាកចេញ</button></div></div>
 <div id="stuApp" hidden>
-  <header class="stu-top"><div><b id="stuName"></b><small id="stuCls"></small></div><button class="btn ghost sm" onclick="logout()">ចាកចេញ</button></header>
+  <header class="stu-top"><div><b id="stuName"></b><small id="stuCls"></small></div><button class="btn ghost sm" id="stuOut" onclick="logout()">ចាកចេញ</button></header>
   <nav id="stuNav" class="stu-nav"></nav>
   <main id="stuBody" class="stu-main"></main>
 </div>
@@ -336,6 +336,9 @@
         <div class="dc-grid"><label>ប្រភេទ<select id="spFlK"><option value="timetable">កាលវិភាគ</option><option value="doc">ឯកសារ</option></select></label><label>ចំណងជើង *<input id="spFlT" maxlength="200"></label><label>ថ្នាក់<select id="spFlCls"></select></label><label class="dc-w">ឯកសារ (PDF រូបភាព Word Excel PowerPoint · ≤ 20 MB)<input id="spFlF" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx,.ppt,.pptx"></label></div>
         <div class="tools"><button class="btn" id="spFlSave" onclick="spFlAdd()">ផ្ទុកឡើង</button></div>
         <div class="tw"><table class="std-table"><thead><tr><th>ចំណងជើង</th><th>ប្រភេទ</th><th>ថ្នាក់</th><th></th></tr></thead><tbody id="spFlL"></tbody></table></div></div>
+      <div class="card us-form"><h3>៥. មើលជាសិស្ស (Preview)</h3><p class="hint">មើលទំព័រដែលសិស្សម្នាក់ឃើញ តាមការបិទ/បើកបច្ចុប្បន្ន។ មិនប៉ះពាល់ទិន្នន័យទេ។</p>
+        <div class="dc-grid"><label>ថ្នាក់<select id="spPvCls" onchange="spPvOpts()"></select></label><label>សិស្ស<select id="spPvStu"><option value="">ជ្រើសថ្នាក់ជាមុន</option></select></label></div>
+        <div class="tools"><button class="btn" onclick="stuPreview()">មើលជាសិស្ស</button></div></div>
     </div>
 
     <div id="pDocs" hidden>
@@ -386,7 +389,7 @@
   </div>
 </main>
 </div>
-<script src="student.js?v=65"></script>
-<script src="script.js?v=65"></script>
+<script src="student.js?v=67"></script>
+<script src="script.js?v=67"></script>
 </body>
 </html>

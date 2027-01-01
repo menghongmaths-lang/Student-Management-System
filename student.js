@@ -6,7 +6,7 @@
    ===================================================================== */
 var SP_KEYS=[['scores','ពិន្ទុផ្ទាល់ខ្លួន'],['rank','ចំណាត់ថ្នាក់ក្នុងថ្នាក់'],['attendance','អវត្តមានផ្ទាល់ខ្លួន'],['announce','សេចក្តីជូនដំណឹង'],['timetable','កាលវិភាគ'],['docs','ឯកសារសម្រាប់សិស្ស'],['poster','បោះពុម្ពប័ណ្ណពិន្ទុ (Poster)']];
 var SP_EXT={pdf:'application/pdf',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',xls:'application/vnd.ms-excel',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',ppt:'application/vnd.ms-powerpoint',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation'};
-var STU=null,STU_TAB='home';
+var STU_PREV=false,STU=null,STU_TAB='home';
 const _q=s=>document.querySelector(s);
 const _e=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const _dt=d=>{if(!d)return '';const x=new Date(d);return isNaN(x)?'':String(x.getDate()).padStart(2,'0')+'/'+String(x.getMonth()+1).padStart(2,'0')+'/'+x.getFullYear()};
@@ -40,7 +40,8 @@ function stuTabs(){
 function stuDraw(){
   const s=STU.student,tabs=stuTabs();
   if(!tabs.some(t=>t[0]==STU_TAB))STU_TAB='home';
-  _q('#stuName').textContent=s.name;_q('#stuCls').textContent='ថ្នាក់ '+s.cls;
+  const ob=_q('#stuOut');if(STU_PREV){ob.textContent='← ត្រឡប់ទៅ Admin';ob.onclick=stuPreviewClose}else{ob.textContent='ចាកចេញ';ob.onclick=logout}
+  _q('#stuName').textContent=(STU_PREV?'👁 មើលជា៖ ':'')+s.name;_q('#stuCls').textContent='ថ្នាក់ '+s.cls;
   _q('#stuNav').innerHTML=tabs.map(([k,n])=>`<button class="${k==STU_TAB?'on':''}" onclick="stuGo('${k}')">${n}</button>`).join('');
   const B=_q('#stuBody');
   B.innerHTML=({home:stuHome,scores:stuScores,att:stuAtt,ann:stuAnn,poster:stuPoster,tt:()=>stuFiles('timetable'),docs:()=>stuFiles('doc')})[STU_TAB]();
@@ -120,6 +121,7 @@ async function renderSP(){
     _q('#spTgl').innerHTML=SP_KEYS.map(([k,n])=>`<label class="sp-sw"><input type="checkbox" data-k="${k}" onchange="spToggle(this)"><span></span>${n}</label>`).join('');
     const co='<option value="">គ្រប់ថ្នាក់ (សិស្សទាំងអស់)</option>'+CLASSES.map(c=>`<option>${c}</option>`).join('');
     _q('#spAnCls').innerHTML=co;_q('#spFlCls').innerHTML=co;
+    _q('#spPvCls').innerHTML='<option value="">ជ្រើសថ្នាក់</option>'+CLASSES.map(c=>`<option>${c}</option>`).join('');
     _q('#spLkCls').innerHTML='<option value="">ជ្រើសថ្នាក់</option>'+CLASSES.map(c=>`<option>${c}</option>`).join('')}
   const [a,b,c,d]=await Promise.all([
     _supabase.from('student_settings').select('*'),
@@ -264,3 +266,28 @@ async function loadTeacherAnn(){
     if(error||!data||!data.length){box.innerHTML='';return}
     box.innerHTML='<div class="card t-ann"><h3>📢 សេចក្តីជូនដំណឹងដល់គ្រូ</h3>'+data.map(a=>`<div class="t-ann-i"><b>${a.pinned?'⭐ ':''}${_e(a.title)}</b><small>${_dt(a.created_at)}</small>${a.body?`<p>${_e(a.body).replace(/\n/g,'<br>')}</p>`:''}</div>`).join('')+'</div>'
   }catch(e){box.innerHTML=''}}
+
+// ----- admin មើលជាសិស្ស -----
+function spPvOpts(){
+  const c=_q('#spPvCls').value;
+  _q('#spPvStu').innerHTML='<option value="">ជ្រើសសិស្ស</option>'+S.filter(s=>s.cls==c).sort((a,b)=>a.name.localeCompare(b.name,'km')).map(s=>`<option value="${s.id}">${_e(s.name)}</option>`).join('')}
+async function stuPreview(){
+  const id=_q('#spPvStu').value;if(!id)return plToast('សូមជ្រើសសិស្ស');
+  const {data,error}=await _supabase.rpc('admin_view_portal',{p_student:+id});
+  if(error||!data||!data.ok)return alert('មើលមិនបាន៖ '+(error?error.message:'រកមិនឃើញសិស្ស (ត្រូវដំណើរការ student-portal.sql ថ្មី)'));
+  STU=data;STU_PREV=true;STU_TAB='home';PZ.m=null;
+  _q('.app').hidden=true;_q('#stuApp').hidden=false;window.scrollTo(0,0);stuDraw()}
+function stuPreviewClose(){
+  STU_PREV=false;STU=null;_q('#stuApp').hidden=true;_q('.app').hidden=false;document.body.dataset.role='admin'}
+
+// ----- ផ្ទាំង "សិស្ស" សម្រាប់ admin: ស្វែងរកឈ្មោះ រួចមើលជាសិស្ស -----
+function spStuPage(){
+  const box=_q('#studentDashboard');if(!box)return;
+  box.innerHTML=`<div class="card us-form"><h3>មើលទំព័ររបស់សិស្ស</h3><p class="hint">វាយឈ្មោះសិស្ស រួចចុចឈ្មោះដើម្បីមើលទំព័រដែលសិស្សនោះឃើញ (ពិន្ទុ ចំណាត់ថ្នាក់ អវត្តមាន ជូនដំណឹង ...) តាមការបិទ/បើកបច្ចុប្បន្ន។</p>
+  <div class="tools"><input id="spFindQ" placeholder="ស្វែងរកឈ្មោះសិស្ស..." oninput="spFind()" style="flex:1;min-width:220px"></div><div id="spFindL" class="sp-find"></div></div>`;
+  spFind()}
+function spFind(){
+  const q=(_q('#spFindQ').value||'').trim().toLowerCase();
+  const L=(q?S.filter(s=>s.name.toLowerCase().includes(q)||String(s.cls).toLowerCase()==q):S.slice(0,0)).slice(0,40);
+  _q('#spFindL').innerHTML=q?(L.length?L.map(s=>`<button onclick="spFindGo(${s.id})"><b>${_e(s.name)}</b><small>ថ្នាក់ ${_e(s.cls)}</small></button>`).join(''):'<p class="stu-empty">រកមិនឃើញ</p>'):'<p class="hint">វាយឈ្មោះ ឬថ្នាក់ (ឧ. 12A)</p>'}
+function spFindGo(id){_q('#spPvStu').innerHTML=`<option value="${id}" selected>${id}</option>`;stuPreview()}

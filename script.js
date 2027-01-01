@@ -125,7 +125,7 @@ const tot=s=>{const p=pt(s,'ALL');return p?`<b>${p.t}</b> <small>/${p.m} · ${f1
 function switchRole(r){const T=r=='teacher';isT=T;
   $('#teacherArea').hidden=!T;$('#tabs').hidden=!T;$('#studentDashboard').hidden=T;$('#lblClass').hidden=!T;$('#lblSubj').hidden=!T;
   $('#btnTeacher').classList.toggle('on',T);$('#btnStudent').classList.toggle('on',!T);
-  updateHeader()}
+  updateHeader();if(!T&&isAdmin()&&typeof spStuPage=='function')spStuPage()}
 let curTab='pDash',monthPicked=false;
 function updateHeader(){
   if(!isT){$('#headerTitle').textContent='ពិនិត្យលទ្ធផលសិក្សា';$('#headerDesc').textContent='វាយឈ្មោះសិស្ស ដើម្បីមើលពិន្ទុប្រចាំខែ។';return}

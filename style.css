@@ -1840,3 +1840,15 @@ input.num:disabled{background:#EEF1F6;color:#9AA5B8;cursor:not-allowed;border-st
 .plan-table td.pg.gDc{color:var(--bl)}.plan-table td.pg.gEc{color:var(--pu)}.plan-table td.pg.gFc{color:var(--or)}
 .lvc b.gAc{color:var(--rd)}.lvc b.gBc{color:var(--pk)}.lvc b.gCc{color:var(--gr)}
 .lvc b.gDc{color:var(--bl)}.lvc b.gEc{color:var(--pu)}.lvc b.gFc{color:var(--or)}
+
+/* ===== ឯកសាររដ្ឋបាល ===== */
+.dc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 14px}
+.dc-grid label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:#12306B}
+.dc-grid .dc-w{grid-column:1/-1}
+.dc-filter{margin-bottom:10px;align-items:center}.dc-filter input{min-width:240px}
+.dc-count{color:#5B6B86;font-size:13px;margin-left:auto}
+.dc-t b{display:block}.dc-t small{color:#5B6B86}
+.dc-act{white-space:nowrap}.dc-act .btn.sm{padding:4px 12px;font-size:13px;margin-right:4px}
+.dc-vis{border:1.2px solid #B7C3DA;background:#fff;color:#5B6B86;border-radius:999px;padding:3px 10px;font-size:12px;cursor:pointer;margin:0 4px}
+.dc-vis.on{border-color:#0F7A3A;color:#0F7A3A;background:#EAF6EE}
+.dc-del{color:#C8161D!important}

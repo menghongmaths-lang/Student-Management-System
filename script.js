@@ -140,7 +140,7 @@ function autoMonth(){
   const order=['11','12','01','02','03','04','05','06','07','08','09','10'];
   const last=order.filter(has).pop();
   if(last)$('#selMonth').value=last}
-function showTab(id){curTab=id;updateHeader();setTimeout(()=>{if(typeof syncTopScroll=='function')syncTopScroll();renderCert();renderNum();renderPlan()},0);['pCard','pPeriod','pDash','pStu','pSc','pAt','officialSection','pBook','pHon','pAbs','pCert','pNum','pPlan','pUsers'].forEach(x=>$('#'+x).hidden=x!=id);if(id=='pUsers')renderUsers();
+function showTab(id){curTab=id;updateHeader();setTimeout(()=>{if(typeof syncTopScroll=='function')syncTopScroll();renderCert();renderNum();renderPlan()},0);['pCard','pPeriod','pDash','pStu','pSc','pAt','officialSection','pBook','pHon','pAbs','pCert','pNum','pPlan','pUsers','pDocs'].forEach(x=>$('#'+x).hidden=x!=id);if(id=='pUsers')renderUsers();if(id=='pDocs')renderDocs();
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==id))}
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.t)showTab(b.dataset.t)};
 function render(){autoMonth();updateHeader();renderLv();fillSubj();renderGrid();renderAt();renderRest()}
@@ -940,6 +940,7 @@ function applyPerms(){
   const r=PERM.role;document.body.dataset.role=r;
   const hide=[];if(r!='admin')hide.push('pStu');if(!canAtt())hide.push('pAt','pAbs');
   $('#navUsers').hidden=!(r=='admin'&&!PERM.legacy);
+  $('#navDocs').hidden=!!PERM.legacy;
   document.querySelectorAll('#tabs button').forEach(b=>{if(hide.includes(b.dataset.t))b.hidden=true});
   $('#whoAmI').textContent=PERM.legacy?'':((PERM.full_name||PERM.email||'')+' · '+roleText(PERM));
   if(isRestricted()){
@@ -1166,3 +1167,67 @@ async function imApply(){
     $('#selMonth').value=m;monthPicked=true;render();
     plToast('នាំចូលរួចរាល់៖ '+C.cells+' ពិន្ទុ'+(rows.length?' ('+rows.length+' សិស្ស)':''));
   }catch(e){console.warn(e);btn.disabled=false;plToast('នាំចូលមិនបាន សូមព្យាយាមម្ដងទៀត')}}
+
+
+/* ===== ឯកសាររដ្ឋបាល ===== */
+const DOC_CATS=['លិខិតចូល','លិខិតចេញ','សេចក្តីជូនដំណឹង','សេចក្តីសម្រេច / ដីកា','របាយការណ៍','ផែនការ','ទម្រង់ / ឯកសារគំរូ','ផ្សេងៗ'];
+const DOC_EXT={pdf:'application/pdf',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',xls:'application/vnd.ms-excel',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',ppt:'application/vnd.ms-powerpoint',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation'};
+let DOCS=[],DOC_INIT=false;
+const docSize=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+const docDate=d=>{if(!d)return '';const[p,m,y]=[d.slice(8,10),d.slice(5,7),d.slice(0,4)];return p+'/'+m+'/'+y};
+function docInit(){
+  if(DOC_INIT)return;DOC_INIT=true;
+  const opt=DOC_CATS.map(c=>`<option>${c}</option>`).join('');
+  $('#dcCat').innerHTML=opt;$('#dcFCat').innerHTML='<option value="">គ្រប់ប្រភេទ</option>'+opt}
+async function renderDocs(){
+  docInit();
+  const {data,error}=await _supabase.from('admin_docs').select('*').order('doc_date',{ascending:false,nullsFirst:false}).order('created_at',{ascending:false});
+  if(error){$('#dcBody').innerHTML='<tr><td colspan="7" class="empty">អានបញ្ជីមិនបាន។ សូមដំណើរការ <b>admin-docs.sql</b> ក្នុង Supabase ជាមុន។</td></tr>';return}
+  DOCS=data||[];drawDocs()}
+function drawDocs(){
+  const q=($('#dcQ').value||'').trim().toLowerCase(),fc=$('#dcFCat').value,adm=isAdmin();
+  const L=DOCS.filter(d=>(!fc||d.category==fc)&&(!q||[d.title,d.doc_no,d.from_to,d.note,d.file_name].join(' ').toLowerCase().includes(q)));
+  $('#dcCount').textContent=L.length+' ឯកសារ';
+  $('#dcBody').innerHTML=L.length?L.map((d,i)=>`<tr><td>${i+1}</td>
+    <td class="dc-t"><b>${esc(d.title)}</b><small>${esc(d.file_name||'')}${d.size?' · '+docSize(d.size):''}${d.note?'<br>'+esc(d.note):''}</small></td>
+    <td>${esc(d.category||'')}</td><td>${esc(d.doc_no||'')}</td><td>${docDate(d.doc_date)}</td><td>${esc(d.from_to||'')}</td>
+    <td class="dc-act"><button class="btn sm" onclick="docOpen('${d.id}',0)">បើក</button><button class="btn ghost sm" onclick="docOpen('${d.id}',1)">ទាញយក</button>
+    ${adm?`<span class="adm-only"><button class="dc-vis ${d.visibility=='all'?'on':''}" onclick="docVis('${d.id}')" title="ប្តូរអ្នកមើលបាន">${d.visibility=='all'?'គ្រូទាំងអស់':'Admin ប៉ុណ្ណោះ'}</button><button class="btn ghost sm dc-del" onclick="docDel('${d.id}')">លុប</button></span>`:''}</td></tr>`).join(''):'<tr><td colspan="7" class="empty">មិនមានឯកសារ</td></tr>'}
+async function docOpen(id,dl){
+  const d=DOCS.find(x=>x.id==id);if(!d)return;
+  const {data,error}=await _supabase.storage.from('admin-docs').createSignedUrl(d.path,120,dl?{download:d.file_name||true}:undefined);
+  if(error||!data)return alert('បើកឯកសារមិនបាន៖ '+(error?error.message:''));
+  const a=document.createElement('a');a.href=data.signedUrl;a.target='_blank';a.rel='noopener noreferrer';document.body.appendChild(a);a.click();a.remove()}
+async function docUpload(){
+  if(!isAdmin())return permDenied&&permDenied();
+  const f=$('#dcFile').files[0],title=$('#dcTitle').value.trim();
+  if(!title)return plToast('សូមបញ្ចូលចំណងជើងឯកសារ');
+  if(!f)return plToast('សូមជ្រើសឯកសារ');
+  const ext=(f.name.split('.').pop()||'').toLowerCase();
+  if(!DOC_EXT[ext])return plToast('ប្រភេទឯកសារមិនអនុញ្ញាតទេ (PDF, រូបភាព, Word, Excel, PowerPoint)');
+  if(f.size>20*1024*1024)return plToast('ឯកសារធំពេក (ត្រឹម 20 MB)');
+  const btn=$('#dcSave');btn.disabled=true;btn.textContent='កំពុងផ្ទុកឡើង...';
+  const path=crypto.randomUUID()+'.'+ext;
+  try{
+    const up=await _supabase.storage.from('admin-docs').upload(path,f,{contentType:DOC_EXT[ext],upsert:false});
+    if(up.error)throw up.error;
+    const row={title,category:$('#dcCat').value,doc_no:$('#dcNo').value.trim()||null,doc_date:$('#dcDate').value||null,from_to:$('#dcFrom').value.trim()||null,note:$('#dcNote').value.trim()||null,visibility:$('#dcVis').value,path,file_name:f.name,mime:DOC_EXT[ext],size:f.size};
+    const ins=await _supabase.from('admin_docs').insert([row]);
+    if(ins.error){await _supabase.storage.from('admin-docs').remove([path]);throw ins.error}
+    ['dcTitle','dcNo','dcDate','dcFrom','dcNote','dcFile'].forEach(k=>$('#'+k).value='');
+    plToast('បានផ្ទុកឡើង');renderDocs()
+  }catch(e){alert('ផ្ទុកឡើងមិនបាន៖ '+(e.message||e))}
+  finally{btn.disabled=false;btn.textContent='ផ្ទុកឡើង'}}
+async function docVis(id){
+  const d=DOCS.find(x=>x.id==id);if(!d)return;
+  const v=d.visibility=='all'?'admin':'all';
+  const {error}=await _supabase.from('admin_docs').update({visibility:v}).eq('id',id);
+  if(error)return alert('កែមិនបាន៖ '+error.message);
+  d.visibility=v;drawDocs();plToast(v=='all'?'គ្រូទាំងអស់មើលបាន':'Admin ប៉ុណ្ណោះមើលបាន')}
+async function docDel(id){
+  const d=DOCS.find(x=>x.id==id);if(!d||!confirm('លុបឯកសារ «'+d.title+'»? មិនអាចយកមកវិញបានទេ'))return;
+  const r=await _supabase.storage.from('admin-docs').remove([d.path]);
+  if(r.error)return alert('លុបមិនបាន៖ '+r.error.message);
+  const {error}=await _supabase.from('admin_docs').delete().eq('id',id);
+  if(error)return alert('លុបមិនបាន៖ '+error.message);
+  plToast('បានលុបឯកសារ');renderDocs()}

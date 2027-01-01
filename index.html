@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&family=Noto+Sans+Khmer:wght@400;500;700&family=Moul&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=57">
+<link rel="stylesheet" href="style.css?v=58">
 <!-- Supabase JS Client CDN -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -57,6 +57,7 @@
     <button data-t="pNum" data-title="ចំនួនសិស្សតាមលំដាប់ពិន្ទុ"><svg viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M3.5 9.5h17M9 9.5V20M14.5 9.5V20M3.5 14.7h17"/></svg><span>ចំនួនសិស្សតាមលំដាប់ពិន្ទុ</span></button>
     <button data-t="pPlan" data-title="ផែនការបង្រៀន"><svg viewBox="0 0 24 24"><path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1z"/><rect x="5" y="5" width="14" height="16" rx="3"/><path d="M9 12h6M9 16h4"/></svg><span>ផែនការបង្រៀន</span></button>
     <button data-t="pUsers" data-title="គ្រប់គ្រងគ្រូ និងសិទ្ធ" id="navUsers" hidden><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>គ្រប់គ្រងគ្រូ</span></button>
+    <button data-t="pDocs" data-title="ឯកសាររដ្ឋបាល" id="navDocs" hidden><svg viewBox="0 0 24 24"><path d="M4 6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 13h8"/></svg><span>ឯកសាររដ្ឋបាល</span></button>
   </nav>
   <div class="sfilter">
     <h4>ជ្រើសរើសថ្នាក់ / ខែ</h4>
@@ -311,6 +312,29 @@
       <div class="card"><div class="tw"><table class="std-table"><thead><tr><th>#</th><th>ឈ្មោះ / អ៊ីមែល</th><th>តួនាទី</th><th>សិទ្ធលម្អិត</th><th>ស្ថានភាព</th><th></th></tr></thead><tbody id="usBody"></tbody></table></div></div>
     </div>
 
+    <div id="pDocs" hidden>
+      <div class="off-tools">
+        <div><h2>ឯកសាររដ្ឋបាល</h2><p>លិខិតចូល-ចេញ សេចក្តីជូនដំណឹង របាយការណ៍ និងឯកសារផ្សេងៗរបស់សាលា។ ឯកសារត្រូវបានរក្សាទុកជាឯកជន ហើយអាចបើកបានតែអ្នកដែលមានសិទ្ធប៉ុណ្ណោះ។</p></div>
+      </div>
+      <div class="card us-form adm-only">
+        <div class="dc-grid">
+          <label>ចំណងជើង *<input id="dcTitle" maxlength="200" placeholder="ឧ. សេចក្តីជូនដំណឹងស្តីពីការប្រឡងឆមាសទី ១"></label>
+          <label>ប្រភេទ<select id="dcCat"></select></label>
+          <label>លេខឯកសារ<input id="dcNo" maxlength="60" placeholder="ឧ. 123/26 ក.ក"></label>
+          <label>កាលបរិច្ឆេទឯកសារ<input id="dcDate" type="date"></label>
+          <label>មកពី / ផ្ញើទៅ<input id="dcFrom" maxlength="120" placeholder="ឧ. មន្ទីរអប់រំ យុវជន និងកីឡាខេត្ត"></label>
+          <label>អ្នកមើលបាន<select id="dcVis"><option value="admin">Admin ប៉ុណ្ណោះ</option><option value="all">គ្រូទាំងអស់</option></select></label>
+          <label class="dc-w">កំណត់ចំណាំ<input id="dcNote" maxlength="300"></label>
+          <label class="dc-w">ឯកសារ (PDF រូបភាព Word Excel PowerPoint · ≤ 20 MB)<input id="dcFile" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx,.ppt,.pptx"></label>
+        </div>
+        <div class="tools"><button class="btn" id="dcSave" onclick="docUpload()">ផ្ទុកឡើង</button></div>
+      </div>
+      <div class="card">
+        <div class="tools dc-filter"><input id="dcQ" placeholder="ស្វែងរកចំណងជើង លេខឯកសារ..." oninput="drawDocs()"><select id="dcFCat" onchange="drawDocs()"></select><span id="dcCount" class="dc-count"></span></div>
+        <div class="tw"><table class="std-table"><thead><tr><th>#</th><th>ចំណងជើង</th><th>ប្រភេទ</th><th>លេខឯកសារ</th><th>កាលបរិច្ឆេទ</th><th>មកពី / ផ្ញើទៅ</th><th></th></tr></thead><tbody id="dcBody"></tbody></table></div>
+      </div>
+    </div>
+
     <div id="pCard" hidden>
       <div class="off-tools">
         <div><h2>ប័ណ្ណលទ្ធផលសិក្សារបស់សិស្ស</h2><p>ជ្រើសថ្នាក់នៅរបារខាងឆ្វេង រួចជ្រើសសិស្ស ឬ "ទាំងថ្នាក់" ដើម្បីបោះពុម្ពម្នាក់ម្ខាងក្រដាសមួយសន្លឹក។ ប្រចាំខែប្រើខែនៅរបារខាងឆ្វេង។</p></div>
@@ -336,6 +360,6 @@
   </div>
 </main>
 </div>
-<script src="script.js?v=56"></script>
+<script src="script.js?v=58"></script>
 </body>
 </html>

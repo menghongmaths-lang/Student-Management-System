@@ -13,6 +13,8 @@ const _dt=d=>{if(!d)return '';const x=new Date(d);return isNaN(x)?'':String(x.ge
 const _sz=n=>!n?'':n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
 const _MN=['មករា','កុម្ភៈ','មីនា','មេសា','ឧសភា','មិថុនា','កក្កដា','សីហា','កញ្ញា','តុលា','វិច្ឆិកា','ធ្នូ'];
 const _GR=p=>p==null?'-':(p>=90?'A':p>=80?'B':p>=70?'C':p>=60?'D':p>=50?'E':'F');
+const _GCL={A:'#E5383B',B:'#E0309A',C:'#1F9D6B',D:'#2F6FD6',E:'#7C3AED',F:'#F97316'};
+const _GL=g=>`<b class="gl" style="--gc:${_GCL[g]||'#333'}">${g}</b>`;
 const _GB=g=>g=='-'?'-':`<span class="g g${g}">${g}</span>`;
 
 // ---------- ចូលជាសិស្ស ----------
@@ -96,7 +98,7 @@ function stuAtt(){
 // ---------- ជូនដំណឹង ----------
 function stuAnn(){
   const L=STU.ann||[];if(!L.length)return'<p class="stu-empty">មិនមានសេចក្តីជូនដំណឹងទេ</p>';
-  return L.map(a=>`<div class="stu-ann ${a.pinned?'pin':''}"><div class="h"><b>${a.pinned?'📌 ':''}${_e(a.title)}</b><small>${_dt(a.at)}${a.cls?' · ថ្នាក់ '+_e(a.cls):''}</small></div>${a.body?`<p>${_e(a.body).replace(/\n/g,'<br>')}</p>`:''}</div>`).join('')}
+  return L.map(a=>`<div class="stu-ann ${a.pinned?'pin':''}"><div class="h"><b>${a.pinned?'⭐ ':''}${_e(a.title)}</b><small>${_dt(a.at)}${a.cls?' · ថ្នាក់ '+_e(a.cls):''}</small></div>${a.body?`<p>${_e(a.body).replace(/\n/g,'<br>')}</p>`:''}</div>`).join('')}
 
 // ---------- កាលវិភាគ / ឯកសារ ----------
 function stuFiles(kind){
@@ -141,8 +143,8 @@ function spStuOpts(){
 function spDraw(){
   const nm=id=>{const s=S.find(x=>x.id==id);return s?`${_e(s.name)} · ${_e(s.cls)}`:'សិស្ស #'+id};
   _q('#spAcc').innerHTML=SPD.acc.length?SPD.acc.map(a=>`<tr><td>${_e(a.email)}</td><td>${nm(a.student_id)}</td><td>${a.active?'<span class="chip at-P">សកម្ម</span>':'<span class="chip at-X">បិទ</span>'}</td><td class="dc-act"><button class="btn ghost sm" onclick="spAccAct('${a.user_id}',${!a.active})">${a.active?'បិទ':'បើក'}</button><button class="btn ghost sm dc-del" onclick="spAccDel('${a.user_id}')">ដកចេញ</button></td></tr>`).join(''):'<tr><td colspan="4" class="empty">មិនទាន់មានគណនីសិស្សទេ</td></tr>';
-  _q('#spAnL').innerHTML=SPD.ann.length?SPD.ann.map(a=>`<tr><td>${a.pinned?'📌 ':''}<b>${_e(a.title)}</b><small>${_e((a.body||'').slice(0,80))}</small></td><td>${a.cls?_e(a.cls):'ទាំងអស់'}</td><td>${_dt(a.created_at)}</td><td class="dc-act"><button class="btn ghost sm" onclick="spAnPin('${a.id}')">${a.pinned?'ដោះខ្ទាស់':'ខ្ទាស់'}</button><button class="btn ghost sm dc-del" onclick="spAnDel('${a.id}')">លុប</button></td></tr>`).join(''):'<tr><td colspan="4" class="empty">មិនទាន់មានសេចក្តីជូនដំណឹងទេ</td></tr>';
-  _q('#spFlL').innerHTML=SPD.files.length?SPD.files.map(f=>`<tr><td><b>${_e(f.title)}</b><small>${_e(f.file_name||'')} ${_sz(f.size)}</small></td><td>${f.kind=='timetable'?'កាលវិភាគ':'ឯកសារ'}</td><td>${f.cls?_e(f.cls):'ទាំងអស់'}</td><td class="dc-act"><button class="btn sm" onclick="spOpen('student-files','${f.path}',0,'')">បើក</button><button class="btn ghost sm dc-del" onclick="spFlDel('${f.id}')">លុប</button></td></tr>`).join(''):'<tr><td colspan="4" class="empty">មិនទាន់មានឯកសារទេ</td></tr>'}
+  _q('#spAnL').innerHTML=SPD.ann.length?SPD.ann.map(a=>`<tr><td>${a.pinned?'⭐ ':''}<b>${_e(a.title)}</b><small>${_e((a.body||'').slice(0,80))}</small></td><td>${({students:'សិស្ស',teachers:'គ្រូ',all:'សិស្ស+គ្រូ'})[a.audience]||'សិស្ស'}${a.audience!='teachers'?' · '+(a.cls?_e(a.cls):'ទាំងអស់'):''}</td><td>${_dt(a.created_at)}</td><td class="dc-act"><button class="btn sm" onclick="spAnEdit('${a.id}')">កែ</button><button class="btn ghost sm" onclick="spAnPin('${a.id}')">${a.pinned?'ដកសញ្ញា':'គូស'}</button><button class="btn ghost sm dc-del" onclick="spAnDel('${a.id}')">លុប</button></td></tr>`).join(''):'<tr><td colspan="4" class="empty">មិនទាន់មានសេចក្តីជូនដំណឹងទេ</td></tr>';
+  _q('#spFlL').innerHTML=SPD.files.length?SPD.files.map(f=>`<tr><td><b>${_e(f.title)}</b><small>${_e(f.file_name||'')} ${_sz(f.size)}</small></td><td>${f.kind=='timetable'?'កាលវិភាគ':'ឯកសារ'}</td><td>${f.cls?_e(f.cls):'ទាំងអស់'}</td><td class="dc-act"><button class="btn sm" onclick="spOpen('student-files','${f.path}',0,'')">បើក</button><button class="btn ghost sm" onclick="spFlEdit('${f.id}')">កែ</button><button class="btn ghost sm dc-del" onclick="spFlDel('${f.id}')">លុប</button></td></tr>`).join(''):'<tr><td colspan="4" class="empty">មិនទាន់មានឯកសារទេ</td></tr>'}
 async function spLink(){
   const em=_q('#spLkEm').value.trim(),sid=_q('#spLkStu').value;
   if(!em||!sid)return plToast('សូមបញ្ចូលអ៊ីមែល និងជ្រើសសិស្ស');
@@ -151,11 +153,20 @@ async function spLink(){
   _q('#spLkEm').value='';plToast('បានភ្ជាប់គណនី');renderSP()}
 async function spAccAct(u,v){const {error}=await _supabase.rpc('admin_set_student_active',{p_user:u,p_active:v});if(error)return alert(error.message);renderSP()}
 async function spAccDel(u){if(!confirm('ដកគណនីសិស្សនេះចេញពី Portal? (គណនី Supabase មិនត្រូវបានលុបទេ)'))return;const {error}=await _supabase.rpc('admin_unlink_student',{p_user:u});if(error)return alert(error.message);renderSP()}
+var SP_EDIT=null;
+function spAnEdit(id){
+  const a=SPD.ann.find(x=>x.id==id);if(!a)return;SP_EDIT=id;
+  _q('#spAnT').value=a.title;_q('#spAnB').value=a.body||'';_q('#spAnAud').value=a.audience||'students';_q('#spAnCls').value=a.cls||'';_q('#spAnPin').checked=!!a.pinned;
+  _q('#spAnSave').textContent='រក្សាទុកការកែ';_q('#spAnCancel').hidden=false;_q('#spAnT').scrollIntoView({behavior:'smooth',block:'center'});_q('#spAnT').focus()}
+function spAnCancel(){
+  SP_EDIT=null;['spAnT','spAnB'].forEach(k=>_q('#'+k).value='');_q('#spAnPin').checked=false;_q('#spAnAud').value='students';_q('#spAnCls').value='';
+  _q('#spAnSave').textContent='ផ្សាយ';_q('#spAnCancel').hidden=true}
 async function spAnAdd(){
   const t=_q('#spAnT').value.trim();if(!t)return plToast('សូមបញ្ចូលចំណងជើង');
-  const {error}=await _supabase.from('student_announce').insert([{title:t,body:_q('#spAnB').value.trim()||null,cls:_q('#spAnCls').value||null,pinned:_q('#spAnPin').checked}]);
+  const aud=_q('#spAnAud').value,row={title:t,body:_q('#spAnB').value.trim()||null,audience:aud,cls:aud=='teachers'?null:(_q('#spAnCls').value||null),pinned:_q('#spAnPin').checked};
+  const {error}=SP_EDIT?await _supabase.from('student_announce').update(row).eq('id',SP_EDIT):await _supabase.from('student_announce').insert([row]);
   if(error)return alert(error.message);
-  ['spAnT','spAnB'].forEach(k=>_q('#'+k).value='');_q('#spAnPin').checked=false;plToast('បានផ្សាយ');renderSP()}
+  plToast(SP_EDIT?'បានកែរួច':'បានផ្សាយ');spAnCancel();renderSP()}
 async function spAnPin(id){const a=SPD.ann.find(x=>x.id==id);const {error}=await _supabase.from('student_announce').update({pinned:!a.pinned}).eq('id',id);if(error)return alert(error.message);renderSP()}
 async function spAnDel(id){if(!confirm('លុបសេចក្តីជូនដំណឹងនេះ?'))return;const {error}=await _supabase.from('student_announce').delete().eq('id',id);if(error)return alert(error.message);renderSP()}
 async function spFlAdd(){
@@ -180,33 +191,76 @@ async function spFlDel(id){
   await _supabase.storage.from('student-files').remove([f.path]);renderSP()}
 
 // ---------- Poster ពិន្ទុ (សិស្សព្រីនបាន) ----------
-var PZ_ST=[['pz1','ក · ខៀវ-ទឹកប៊ិច'],['pz2','ខ · ក្រហម-មាស'],['pz3','គ · បៃតងស្រស់'],['pz4','ឃ · ស្វាយ-ផ្កាឈូក'],['pzm','🏅 មេដាយតាមមុខវិជ្ជា']];
+var PZ_ST=[['pz1','ក · ខៀវ-ទឹកប៊ិច'],['pz2','ខ · ក្រហម-មាស'],['pz3','គ · បៃតងស្រស់'],['pz4','ឃ · ស្វាយ-ផ្កាឈូក'],['pzm','🏆 ពានតាមមុខវិជ្ជា']];
 var PZ={m:null,st:'pz1',off:{}};
+function pzObj(m){
+  if(m!='Y')return (STU.scores||{})[m]||{};
+  const ms=stuMonths(),L=stuSubjList(),o={};
+  L.forEach(([j])=>{const v=ms.map(k=>((STU.scores||{})[k]||{})[j]).filter(x=>typeof x=='number');if(v.length)o[j]=Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10});
+  return o}
+function pzCalc(m){
+  if(m!='Y')return stuCalc(m);
+  const R=stuMonths().map(stuCalc).filter(Boolean);if(!R.length)return null;
+  const o=pzObj('Y');let t=0,mx=0;stuSubjList().forEach(([j,x])=>{if(typeof o[j]=='number'){t+=o[j];mx+=x}});
+  return {t:Math.round(t*10)/10,mx,pct:R.reduce((a,b)=>a+b.pct,0)/R.length}}
+const pzTitle=m=>m=='Y'?'ប្រចាំឆ្នាំសិក្សា (មធ្យមភាគទាំងឆ្នាំ)':'ប្រចាំខែ'+_MN[+m-1];
+function pzMonths(){
+  const ms=stuMonths();if(ms.length<1)return'';
+  return`<div class="pz-mon"><small>ភាគរយតាមខែ</small><div>${ms.map(k=>{const r=stuCalc(k);const p=r?r.pct:0;return`<span><i style="height:${Math.max(4,p*0.7)}px"></i><b>${Math.round(p)}</b><em>${_MN[+k-1]}</em></span>`}).join('')}</div></div>`}
+var _trc=0;
+function pzTrophy(t,txt,sub){
+  const C={gold:['#FFF3A6','#F5C518','#B8860B'],silver:['#FFFFFF','#CBD3DE','#7C8A9C'],bronze:['#FFD2A3','#D98A4B','#8A4B1B'],plain:['#D6E8FF','#6FA8E8','#2F62B0']}[t],id='tr'+(++_trc);
+  return`<svg class="trp" viewBox="0 0 140 150" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C[0]}"/><stop offset=".5" stop-color="${C[1]}"/><stop offset="1" stop-color="${C[2]}"/></linearGradient></defs>
+  <path d="M30 24 C8 24 6 58 34 66" fill="none" stroke="url(#${id})" stroke-width="8" stroke-linecap="round"/><path d="M110 24 C132 24 134 58 106 66" fill="none" stroke="url(#${id})" stroke-width="8" stroke-linecap="round"/>
+  <path d="M28 14 H112 V52 C112 82 92 96 70 96 C48 96 28 82 28 52 Z" fill="url(#${id})" stroke="${C[2]}" stroke-width="2"/>
+  <path d="M38 20 H50 V52 C50 72 56 84 62 90 C46 84 38 70 38 52 Z" fill="#fff" opacity=".35"/>
+  <rect x="62" y="96" width="16" height="16" fill="url(#${id})" stroke="${C[2]}" stroke-width="1.5"/>
+  <path d="M42 126 Q70 104 98 126 Z" fill="url(#${id})" stroke="${C[2]}" stroke-width="1.5"/><rect x="34" y="126" width="72" height="14" rx="4" fill="url(#${id})" stroke="${C[2]}" stroke-width="2"/>
+  <path d="M70 6 l3 7 7 .5-5.5 4.5 2 7-6.5-4-6.5 4 2-7L60 13.5l7-.5z" fill="${C[1]}" stroke="${C[2]}" stroke-width="1"/>
+  <text x="70" y="60" text-anchor="middle" font-size="28" font-weight="800" fill="#fff" stroke="${C[2]}" stroke-width=".8" paint-order="stroke">${txt}</text>
+  <text x="70" y="79" text-anchor="middle" font-size="11" fill="#fff" stroke="${C[2]}" stroke-width=".5" paint-order="stroke">${sub}</text></svg>`}
 function pzSub(j){PZ.off[j]=!PZ.off[j];stuPzDraw()}
 function stuPoster(){
   const ms=stuMonths();if(!ms.length)return'<p class="stu-empty">មិនទាន់មានពិន្ទុទេ</p>';
-  if(!PZ.m||!ms.includes(PZ.m))PZ.m=ms[ms.length-1];
-  return`<div class="stu-bar pz-bar"><label>ខែ <select onchange="PZ.m=this.value;stuPzDraw()">${ms.map(m=>`<option value="${m}" ${m==PZ.m?'selected':''}>ខែ${_MN[+m-1]}</option>`).join('')}</select></label>
+  if(!PZ.m||(PZ.m!='Y'&&!ms.includes(PZ.m)))PZ.m='Y';
+  return`<div class="stu-bar pz-bar"><label>ខែ <select onchange="PZ.m=this.value;stuPzDraw()"><option value="Y" ${PZ.m=='Y'?'selected':''}>ប្រចាំឆ្នាំ (ទាំងអស់ក្នុងមួយ Poster)</option>${ms.map(m=>`<option value="${m}" ${m==PZ.m?'selected':''}>ខែ${_MN[+m-1]}</option>`).join('')}</select></label>
   <div class="pz-sty">${PZ_ST.map(([k,n])=>`<button class="${k==PZ.st?'on':''}" onclick="PZ.st='${k}';stuPzDraw()">${n}</button>`).join('')}</div>
-  <button class="btn" onclick="stuPzPrint()">🖨 បោះពុម្ព / រក្សាទុកជា PDF</button></div><div class="pz-pick"><b>ជ្រើសមុខវិជ្ជាដែលចង់បាន៖</b>${stuSubjList().filter(([j])=>typeof((STU.scores||{})[PZ.m]||{})[j]=='number').map(([j])=>`<label><input type="checkbox" ${PZ.off[j]?'':'checked'} onchange="pzSub(this.dataset.j)" data-j="${_e(j)}"> ${_e(j)}</label>`).join('')}</div><div class="pz-prev"><div id="stuPzBox">${stuPzHtml()}</div></div>`}
+  <button class="btn" onclick="stuPzPrint()">🖨 បោះពុម្ព / រក្សាទុកជា PDF</button></div><div class="pz-pick"><b>ជ្រើសមុខវិជ្ជាដែលចង់បាន៖</b>${stuSubjList().filter(([j])=>typeof pzObj(PZ.m)[j]=='number').map(([j])=>`<label><input type="checkbox" ${PZ.off[j]?'':'checked'} onchange="pzSub(this.dataset.j)" data-j="${_e(j)}"> ${_e(j)}</label>`).join('')}</div><div class="pz-prev"><div id="stuPzBox">${stuPzHtml()}</div></div>`}
 function stuPzDraw(){_q('#stuBody').innerHTML=stuPoster()}
 function stuPzHtml(){
-  const m=PZ.m,s=STU.student,o=(STU.scores||{})[m]||{},L=stuSubjList().filter(([j])=>typeof o[j]=='number'&&!PZ.off[j]),r=stuCalc(m),k=STU.ranks&&STU.ranks[m]&&STU.cfg.rank?STU.ranks[m]:null;
+  const m=PZ.m,s=STU.student,o=pzObj(m),L=stuSubjList().filter(([j])=>typeof o[j]=='number'&&!PZ.off[j]),r=pzCalc(m),k=m!='Y'&&STU.ranks&&STU.ranks[m]&&STU.cfg.rank?STU.ranks[m]:null;
   if(!r)return'';
   const g=_GR(r.pct);
   if(PZ.st=='pzm'){
     const MT={A:'gold',B:'silver',C:'bronze'};
-    const med=L.map(([j,x])=>{const p=o[j]/x*100,gg=_GR(p);return`<div class="mdl ${MT[gg]||'plain'}"><div class="mdl-c"><b>${o[j]}</b><small>/${x}</small></div><div class="mdl-n">${_e(j)}</div><div class="mdl-g">${gg}</div></div>`}).join('');
-    return`<div class="pz pzm"><div class="pz-h"><small>វិទ្យាល័យសាន់នីវូសំរោងធំ</small><h1>មេដាយលទ្ធផលសិក្សា</h1><p>ប្រចាំខែ${_MN[+m-1]}</p></div><div class="pz-who"><b>${_e(s.name)}</b><span>ថ្នាក់ទី ${_e(s.cls)}</span></div><div class="mdl-grid">${med||'<p class="stu-empty">សូមជ្រើសមុខវិជ្ជា</p>'}</div><div class="mdl-lg"><span class="gold">A មាស</span><span class="silver">B ប្រាក់</span><span class="bronze">C សំរិទ្ធ</span></div><div class="pz-f">★ សូមបន្តខិតខំប្រឹងប្រែង ★</div></div>`}
+    const med=L.map(([j,x])=>{const p=o[j]/x*100,gg=_GR(p),t=MT[gg]||'plain';return`<div class="mdl ${t}">${pzTrophy(t,o[j],'/'+x)}<div class="mdl-n">${_e(j)}</div><div class="mdl-g"><b class="gl" style="--gc:${_GCL[gg]}">${gg}</b><span>${Math.round(p)}%</span></div></div>`}).join('');
+    return`<div class="pz pzm"><div class="pz-h"><small>វិទ្យាល័យសាន់នីវូសំរោងធំ</small><h1>ពានលទ្ធផលសិក្សា</h1><p>${pzTitle(m)}</p></div><div class="pz-who"><b>${_e(s.name)}</b><span>ថ្នាក់ទី ${_e(s.cls)}</span></div><div class="mdl-grid">${med||'<p class="stu-empty">សូមជ្រើសមុខវិជ្ជា</p>'}</div>${pzMonths()}<div class="mdl-lg"><span class="gold">🏆 A មាស</span><span class="silver">🏆 B ប្រាក់</span><span class="bronze">🏆 C សំរិទ្ធ</span></div><div class="pz-f">★ សូមបន្តខិតខំប្រឹងប្រែង ★</div></div>`}
   const bars=L.map(([j,x])=>{const p=o[j]/x*100;return`<div class="pz-r"><span>${_e(j)}</span><div class="pz-b"><i style="width:${Math.min(100,p)}%"></i></div><b>${o[j]}<small>/${x}</small></b></div>`}).join('');
-  return`<div class="pz ${PZ.st}"><div class="pz-h"><small>វិទ្យាល័យសាន់នីវូសំរោងធំ</small><h1>ប័ណ្ណលទ្ធផលសិក្សា</h1><p>ប្រចាំខែ${_MN[+m-1]}</p></div>
+  return`<div class="pz ${PZ.st}"><div class="pz-h"><small>វិទ្យាល័យសាន់នីវូសំរោងធំ</small><h1>ប័ណ្ណលទ្ធផលសិក្សា</h1><p>${pzTitle(m)}</p></div>
   <div class="pz-who"><b>${_e(s.name)}</b><span>ថ្នាក់ទី ${_e(s.cls)}</span></div>
-  <div class="pz-big"><div class="pz-pct">${Math.round(r.pct*10)/10}<i>%</i></div><div class="pz-gr">និទ្ទេស<b>${g}</b></div>${k?`<div class="pz-rk">ចំណាត់ថ្នាក់<b>${k.rank}</b><small>/ ${k.n}</small></div>`:''}</div>
+  <div class="pz-big"><div class="pz-pct">${Math.round(r.pct*10)/10}<i>%</i></div><div class="pz-gr">និទ្ទេស<b class="gl big" style="--gc:${_GCL[g]}">${g}</b></div>${k?`<div class="pz-rk">ចំណាត់ថ្នាក់<b>${k.rank}</b><small>/ ${k.n}</small></div>`:''}</div>
   <div class="pz-list">${bars}</div>
-  <div class="pz-tot">ពិន្ទុសរុប <b>${r.t}</b> / ${r.mx}</div>
+  ${pzMonths()}<div class="pz-tot">ពិន្ទុសរុប <b>${r.t}</b> / ${r.mx}</div>
   <div class="pz-f">★ សូមបន្តខិតខំប្រឹងប្រែង ★</div></div>`}
 function stuPzPrint(){
   let p=_q('#stuPP');if(!p){p=document.createElement('div');p.id='stuPP';document.body.appendChild(p)}
   p.innerHTML=stuPzHtml();document.body.classList.add('stu-pr');
   const done=()=>{document.body.classList.remove('stu-pr');window.removeEventListener('afterprint',done)};
   window.addEventListener('afterprint',done);setTimeout(()=>window.print(),50)}
+
+async function spFlEdit(id){
+  const f=SPD.files.find(x=>x.id==id);if(!f)return;
+  const t=prompt('កែចំណងជើង',f.title);if(t===null)return;if(!t.trim())return plToast('ចំណងជើងមិនអាចទទេ');
+  const c=prompt('ថ្នាក់ (ទុកទទេ = ទាំងអស់) ឧ. 10A',f.cls||'');if(c===null)return;
+  if(c.trim()&&!CLASSES.includes(c.trim()))return plToast('ថ្នាក់មិនត្រឹមត្រូវ');
+  const {error}=await _supabase.from('student_files').update({title:t.trim(),cls:c.trim()||null}).eq('id',id);
+  if(error)return alert(error.message);plToast('បានកែរួច');renderSP()}
+
+// ----- សេចក្តីជូនដំណឹងសម្រាប់គ្រូ (បង្ហាញលើផ្ទាំងគ្រប់គ្រង) -----
+async function loadTeacherAnn(){
+  const box=_q('#tAnn');if(!box)return;
+  try{
+    const {data,error}=await _supabase.from('student_announce').select('title,body,pinned,created_at').in('audience',['teachers','all']).order('pinned',{ascending:false}).order('created_at',{ascending:false}).limit(5);
+    if(error||!data||!data.length){box.innerHTML='';return}
+    box.innerHTML='<div class="card t-ann"><h3>📢 សេចក្តីជូនដំណឹងដល់គ្រូ</h3>'+data.map(a=>`<div class="t-ann-i"><b>${a.pinned?'⭐ ':''}${_e(a.title)}</b><small>${_dt(a.created_at)}</small>${a.body?`<p>${_e(a.body).replace(/\n/g,'<br>')}</p>`:''}</div>`).join('')+'</div>'
+  }catch(e){box.innerHTML=''}}

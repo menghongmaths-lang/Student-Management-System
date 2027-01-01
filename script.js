@@ -595,7 +595,7 @@ async function pushAllToSupabase(isManual = false) {
 async function startApp(){
   const {data}=await _supabase.auth.getSession();
   if(data&&data.session&&NEEDPW){$('#login').hidden=true;document.querySelector('.app').hidden=true;showPw('set');return}
-  if(data&&data.session){$('#login').hidden=true;$('#pwScreen').hidden=true;const ok=await loadPerms();if(!ok)return;document.querySelector('.app').hidden=false;applyPerms();syncFromSupabase().then(loadSettings);idleStart()}
+  if(data&&data.session){$('#login').hidden=true;$('#pwScreen').hidden=true;const ok=await loadPerms();if(!ok)return;document.querySelector('.app').hidden=false;applyPerms();syncFromSupabase().then(loadSettings);if(typeof loadTeacherAnn=='function')loadTeacherAnn();idleStart()}
   else{document.querySelector('.app').hidden=true;$('#login').hidden=false}
 }
 $('#loginForm').addEventListener('submit',async e=>{

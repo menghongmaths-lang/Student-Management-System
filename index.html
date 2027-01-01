@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&family=Noto+Sans+Khmer:wght@400;500;700&family=Moul&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=61">
+<link rel="stylesheet" href="style.css?v=65">
 <!-- Supabase JS Client CDN -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -63,7 +63,7 @@
     <button data-t="pPlan" data-title="ផែនការបង្រៀន"><svg viewBox="0 0 24 24"><path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1z"/><rect x="5" y="5" width="14" height="16" rx="3"/><path d="M9 12h6M9 16h4"/></svg><span>ផែនការបង្រៀន</span></button>
     <button data-t="pUsers" data-title="គ្រប់គ្រងគ្រូ និងសិទ្ធ" id="navUsers" hidden><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>គ្រប់គ្រងគ្រូ</span></button>
     <button data-t="pDocs" data-title="ឯកសាររដ្ឋបាល" id="navDocs" hidden><svg viewBox="0 0 24 24"><path d="M4 6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 13h8"/></svg><span>ឯកសាររដ្ឋបាល</span></button>
-    <button data-t="pSP" data-title="គណនីសិស្ស / Portal" id="navSP" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.6 3-6 7-6s7 2.4 7 6"/><path d="M3 9l9-5 9 5"/></svg><span>Portal សិស្ស</span></button>
+    <button data-t="pSP" data-title="គ្រប់គ្រងសិស្ស" id="navSP" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.6 3-6 7-6s7 2.4 7 6"/><path d="M3 9l9-5 9 5"/></svg><span>គ្រប់គ្រងសិស្ស</span></button>
   </nav>
   <div class="sfilter">
     <h4>ជ្រើសរើសថ្នាក់ / ខែ</h4>
@@ -82,6 +82,7 @@
 
   <div id="teacherArea">
     <div id="pDash">
+      <div id="tAnn"></div>
       <div class="hero" id="hero"></div>
       <div class="stats" id="stats"></div>
       <div class="dgrid">
@@ -319,7 +320,7 @@
     </div>
 
     <div id="pSP" hidden>
-      <div class="off-tools"><div><h2>Portal សិស្ស</h2><p>កំណត់អ្វីដែលសិស្សអាចមើលឃើញ ភ្ជាប់គណនីសិស្ស ផ្សាយសេចក្តីជូនដំណឹង និងដាក់កាលវិភាគ/ឯកសារ។ សិស្សម្នាក់ៗមើលឃើញតែទិន្នន័យរបស់ខ្លួនប៉ុណ្ណោះ។</p></div></div>
+      <div class="off-tools"><div><h2>គ្រប់គ្រងសិស្ស</h2><p>កំណត់អ្វីដែលសិស្សអាចមើលឃើញ ភ្ជាប់គណនីសិស្ស ផ្សាយសេចក្តីជូនដំណឹង និងដាក់កាលវិភាគ/ឯកសារ។ សិស្សម្នាក់ៗមើលឃើញតែទិន្នន័យរបស់ខ្លួនប៉ុណ្ណោះ។</p></div></div>
       <p id="spMsg" class="hint"></p>
       <div class="card us-form"><h3>១. បិទ / បើក ខ្លឹមសារដែលសិស្សមើលឃើញ</h3><div id="spTgl" class="sp-tgl"></div><p class="hint">ការបិទមានប្រសិទ្ធភាពភ្លាមៗ ហើយត្រូវបានការពារនៅ Server (សិស្សមិនអាចយកទិន្នន័យដែលបិទបានទេ)។</p></div>
       <div class="card us-form"><h3>២. ភ្ជាប់គណនីសិស្ស</h3>
@@ -327,10 +328,10 @@
         <div class="dc-grid"><label>អ៊ីមែលសិស្ស<input id="spLkEm" type="email" placeholder="student@gmail.com"></label><label>ថ្នាក់<select id="spLkCls" onchange="spStuOpts()"></select></label><label>សិស្ស<select id="spLkStu"><option value="">ជ្រើសថ្នាក់ជាមុន</option></select></label></div>
         <div class="tools"><button class="btn" onclick="spLink()">ភ្ជាប់គណនី</button></div>
         <div class="tw"><table class="std-table"><thead><tr><th>អ៊ីមែល</th><th>សិស្ស</th><th>ស្ថានភាព</th><th></th></tr></thead><tbody id="spAcc"></tbody></table></div></div>
-      <div class="card us-form"><h3>៣. សេចក្តីជូនដំណឹង</h3>
-        <div class="dc-grid"><label>ចំណងជើង *<input id="spAnT" maxlength="200"></label><label>ផ្ញើទៅ<select id="spAnCls"></select></label><label class="us-act"><input type="checkbox" id="spAnPin"> ខ្ទាស់ពីលើគេ</label><label class="dc-w">ខ្លឹមសារ<textarea id="spAnB" rows="3" maxlength="2000"></textarea></label></div>
-        <div class="tools"><button class="btn" onclick="spAnAdd()">ផ្សាយ</button></div>
-        <div class="tw"><table class="std-table"><thead><tr><th>ចំណងជើង</th><th>ថ្នាក់</th><th>កាលបរិច្ឆេទ</th><th></th></tr></thead><tbody id="spAnL"></tbody></table></div></div>
+      <div class="card us-form"><h3>៣. ផ្សព្វផ្សាយ / សេចក្តីជូនដំណឹង</h3>
+        <div class="dc-grid"><label>ចំណងជើង *<input id="spAnT" maxlength="200"></label><label>ផ្ញើទៅ<select id="spAnAud"><option value="students">សិស្ស</option><option value="teachers">គ្រូ</option><option value="all">សិស្ស និងគ្រូ</option></select></label><label>ថ្នាក់ (សម្រាប់សិស្ស)<select id="spAnCls"></select></label><label class="us-act"><input type="checkbox" id="spAnPin"> គូសសំគាល់ (ដាក់សញ្ញា ⭐ ពីលើគេ)</label><label class="dc-w">ខ្លឹមសារ<textarea id="spAnB" rows="3" maxlength="2000"></textarea></label></div>
+        <div class="tools"><button class="btn" id="spAnSave" onclick="spAnAdd()">ផ្សាយ</button><button class="btn ghost" id="spAnCancel" onclick="spAnCancel()" hidden>បោះបង់ការកែ</button></div>
+        <div class="tw"><table class="std-table"><thead><tr><th>ចំណងជើង</th><th>ផ្ញើទៅ</th><th>កាលបរិច្ឆេទ</th><th></th></tr></thead><tbody id="spAnL"></tbody></table></div></div>
       <div class="card us-form"><h3>៤. កាលវិភាគ និងឯកសារសម្រាប់សិស្ស</h3>
         <div class="dc-grid"><label>ប្រភេទ<select id="spFlK"><option value="timetable">កាលវិភាគ</option><option value="doc">ឯកសារ</option></select></label><label>ចំណងជើង *<input id="spFlT" maxlength="200"></label><label>ថ្នាក់<select id="spFlCls"></select></label><label class="dc-w">ឯកសារ (PDF រូបភាព Word Excel PowerPoint · ≤ 20 MB)<input id="spFlF" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx,.ppt,.pptx"></label></div>
         <div class="tools"><button class="btn" id="spFlSave" onclick="spFlAdd()">ផ្ទុកឡើង</button></div>
@@ -385,7 +386,7 @@
   </div>
 </main>
 </div>
-<script src="student.js?v=61"></script>
-<script src="script.js?v=61"></script>
+<script src="student.js?v=65"></script>
+<script src="script.js?v=65"></script>
 </body>
 </html>

@@ -1852,3 +1852,36 @@ input.num:disabled{background:#EEF1F6;color:#9AA5B8;cursor:not-allowed;border-st
 .dc-vis{border:1.2px solid #B7C3DA;background:#fff;color:#5B6B86;border-radius:999px;padding:3px 10px;font-size:12px;cursor:pointer;margin:0 4px}
 .dc-vis.on{border-color:#0F7A3A;color:#0F7A3A;background:#EAF6EE}
 .dc-del{color:#C8161D!important}
+
+/* ===== Portal សិស្ស ===== */
+#stuApp{min-height:100vh;background:linear-gradient(160deg,#EAEFFD,#F5F6FA);padding-bottom:40px}
+.stu-top{display:flex;justify-content:space-between;align-items:center;gap:10px;background:linear-gradient(135deg,#0C2A5B,#1B4AA0);color:#fff;padding:14px 18px}
+.stu-top div{display:flex;flex-direction:column}.stu-top b{font-size:17px}.stu-top small{opacity:.85}
+.stu-top .btn.ghost{background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.5)}
+.stu-nav{display:flex;gap:6px;overflow-x:auto;padding:10px 14px;background:#fff;box-shadow:0 2px 8px rgba(12,42,91,.08);position:sticky;top:0;z-index:5}
+.stu-nav button{border:0;background:#EEF3FC;color:#0C2A5B;font:inherit;font-weight:600;padding:9px 16px;border-radius:999px;white-space:nowrap;cursor:pointer}
+.stu-nav button.on{background:#F97316;color:#fff}
+.stu-main{max-width:860px;margin:16px auto;padding:0 14px}
+.stu-hello{background:#fff;border-radius:16px;padding:18px 20px;box-shadow:0 4px 16px rgba(12,42,91,.08);margin-bottom:14px}
+.stu-hello h2{color:#0C2A5B;font-size:20px}.stu-hello p{color:#5B6B86;margin-top:4px}
+.stu-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
+.stu-card{background:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 4px 16px rgba(12,42,91,.08);display:flex;flex-direction:column;gap:4px}
+.stu-card.wide{grid-column:1/-1}.stu-card small{color:#5B6B86}.stu-card b{font-size:28px;color:#0C2A5B}.stu-card b i{font-size:15px;font-style:normal;color:#5B6B86}.stu-card b.t{font-size:17px}
+.stu-card span{font-size:13px;color:#5B6B86}
+.stu-bar{margin-bottom:10px}.stu-bar select{border:1.5px solid #CFE0F7;border-radius:10px;padding:8px 12px;font:inherit}
+.stu-tb td.n{text-align:center}.stu-rank{margin-top:12px;background:#fff;border-radius:14px;padding:12px 16px;color:#0C2A5B;box-shadow:0 4px 16px rgba(12,42,91,.08)}.stu-rank b{color:#E0309A;font-size:20px}
+.stu-empty{text-align:center;color:#5B6B86;background:#fff;border-radius:16px;padding:28px}
+.stu-ann{background:#fff;border-radius:14px;padding:14px 16px;margin-bottom:10px;box-shadow:0 4px 16px rgba(12,42,91,.08);border-left:5px solid #3B82D6}
+.stu-ann.pin{border-left-color:#F97316}.stu-ann .h{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.stu-ann .h b{color:#0C2A5B}.stu-ann small{color:#5B6B86}.stu-ann p{margin-top:8px;color:#243553;line-height:1.7}
+.stu-file{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border-radius:14px;padding:12px 16px;margin-bottom:10px;box-shadow:0 4px 16px rgba(12,42,91,.08)}
+.stu-file small{display:block;color:#5B6B86}
+/* admin: ប៊ូតុងបិទ/បើក */
+.sp-tgl{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:8px 0}
+.sp-sw{flex-direction:row!important;align-items:center;gap:10px!important;background:#F4F7FD;border-radius:12px;padding:10px 12px;cursor:pointer}
+.sp-sw input{position:absolute;opacity:0;width:0;height:0}
+.sp-sw span{width:42px;height:24px;border-radius:999px;background:#C5CEDD;position:relative;flex:none;transition:.2s}
+.sp-sw span:after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.sp-sw input:checked+span{background:#1F9D6B}.sp-sw input:checked+span:after{left:21px}
+.us-form textarea{border:1.5px solid #CFE0F7;border-radius:10px;padding:9px 12px;font:inherit;resize:vertical}
+@media print{#stuApp{display:none!important}}
+.chip.at-P{background:#E2F6EC;color:#1F9D6B}.chip.at-E{background:#E3EEFC;color:#3B82D6}.chip.at-L{background:#FFF1D6;color:#B87A10}.chip.at-X{background:#FCE4E4;color:#D64545}

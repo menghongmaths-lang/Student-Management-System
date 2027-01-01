@@ -140,7 +140,7 @@ function autoMonth(){
   const order=['11','12','01','02','03','04','05','06','07','08','09','10'];
   const last=order.filter(has).pop();
   if(last)$('#selMonth').value=last}
-function showTab(id){curTab=id;updateHeader();setTimeout(()=>{if(typeof syncTopScroll=='function')syncTopScroll();renderCert();renderNum();renderPlan()},0);['pCard','pPeriod','pDash','pStu','pSc','pAt','officialSection','pBook','pHon','pAbs','pCert','pNum','pPlan','pUsers','pDocs'].forEach(x=>$('#'+x).hidden=x!=id);if(id=='pUsers')renderUsers();if(id=='pDocs')renderDocs();
+function showTab(id){curTab=id;updateHeader();setTimeout(()=>{if(typeof syncTopScroll=='function')syncTopScroll();renderCert();renderNum();renderPlan()},0);['pCard','pPeriod','pDash','pStu','pSc','pAt','officialSection','pBook','pHon','pAbs','pCert','pNum','pPlan','pUsers','pDocs','pSP'].forEach(x=>$('#'+x).hidden=x!=id);if(id=='pUsers')renderUsers();if(id=='pDocs')renderDocs();if(id=='pSP')renderSP();
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==id))}
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.t)showTab(b.dataset.t)};
 function render(){autoMonth();updateHeader();renderLv();fillSubj();renderGrid();renderAt();renderRest()}
@@ -930,7 +930,7 @@ async function loadPerms(){
         console.warn('user_perms មិនទាន់មាន — ដំណើរការ teacher-roles.sql',error);
         PERM={role:'admin',legacy:true,homeroom:[],teach:[],email:user.email};return true}
       throw error}
-    if(!data||!data.active)throw new Error('no-perm');
+    if(!data||!data.active){if(typeof stuEnter=='function'&&await stuEnter(user))return false;throw new Error('no-perm')}
     PERM=normPerm(data);return true;
   }catch(e){
     PERM=null;$('#npMail').textContent=(user&&user.email)||'';
@@ -940,7 +940,7 @@ function applyPerms(){
   const r=PERM.role;document.body.dataset.role=r;
   const hide=[];if(r!='admin')hide.push('pStu');if(!canAtt())hide.push('pAt','pAbs');
   $('#navUsers').hidden=!(r=='admin'&&!PERM.legacy);
-  $('#navDocs').hidden=!!PERM.legacy;
+  $('#navDocs').hidden=!!PERM.legacy;$('#navSP').hidden=!(r=='admin'&&!PERM.legacy);
   document.querySelectorAll('#tabs button').forEach(b=>{if(hide.includes(b.dataset.t))b.hidden=true});
   $('#whoAmI').textContent=PERM.legacy?'':((PERM.full_name||PERM.email||'')+' · '+roleText(PERM));
   if(isRestricted()){
